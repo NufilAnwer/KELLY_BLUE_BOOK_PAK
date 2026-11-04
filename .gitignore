@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+
+# Jupyter Checkpoints
+.ipynb_checkpoints/
+
+# Intermediate Scraped JSONs and Generator helper scripts
+scraped_*.json
+inspect_pakwheels.py
+test_inline.py
+build_all_notebooks.py
+create_cleaning_notebook.py
+merge_and_update_all_datasets.py
