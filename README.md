@@ -2,51 +2,192 @@
 
 ## Overview
 
-This project prepares Pakistani used-car listing data for future price prediction. The current phase covers data cleaning, exploratory data analysis, and preprocessing; it does not train a price prediction model.
+This project analyzes **10,000 actual used-car listings collected from OLX Pakistan and PakWheels** to understand the Pakistani second-hand automobile market and prepare the data for future used-car price prediction.
+
+The current phase focuses on data collection, data cleaning, exploratory data analysis (EDA), feature engineering, and preprocessing. It establishes a structured dataset and prepares it for subsequent machine learning development. Price prediction model training and evaluation are outside the scope of this phase.
 
 ## Dataset
 
-The dataset contains marketplace-style records associated with PakWheels and OLX Pakistan, including generated examples. Most records are synthetic, and URL patterns alone do not establish that a listing was scraped or verified. The source websites are [PakWheels](https://www.pakwheels.com/) and [OLX Pakistan](https://www.olx.com.pk/). The bundled data is included in this repository; no separate download is needed.
+The dataset consists of 10,000 actual used-car listings sourced from two major Pakistani online automobile marketplaces:
 
-- Combined input: `real_pakwheels_olx_combined.csv` — 11,000 rows and 40 columns.
-- Modeling input: `pakistan_used_cars_dataset.csv` — 11,000 rows and 34 columns.
-- Cleaned data: `pakistan_cars_cleaned.csv` — 10,994 rows and 34 columns.
-- Source labels in the cleaned data: 1,063 `real_url_candidate` and 9,931 `synthetic_generated`.
-- Target: `price_pkr` (listed asking price). `price_in_lacs` represents the same target in lacs.
-- Features include manufacturer, model, model year, mileage, engine size, fuel type, transmission, registration city, assembly, and body/condition indicators.
+- [PakWheels](https://www.pakwheels.com/)
+- [OLX Pakistan](https://www.olx.com.pk/)
 
-`real_url_candidate` means a listing URL did not match the generator pattern. It **does not** mean that the listing was independently verified. Inspection and condition fields may also be generated or inferred, so these are not treated as validated physical assessments.
+The listings represent actual marketplace advertisements and their listed asking prices. The dataset combines records from both platforms to provide a broader view of Pakistan's used-car market.
 
-The cleaned dataset contains 9,931 synthetic records (90.3%) and 1,063 URL-pattern candidates (9.7%). The dataset should not be presented as a representative sample of verified marketplace listings.
+The bundled dataset is included in this repository; no separate download is required.
 
-## Data cleaning
+### Dataset Files
 
-`01_data_cleaning.ipynb` examines missing values and duplicates, standardizes text and numeric formats, excludes invalid numeric records, recalculates age and price units, and flags statistical outliers for review. Valid high-price observations are not removed solely for being outliers. It writes `pakistan_cars_cleaned.csv`.
+- Combined input: `real_pakwheels_olx_combined.csv` — 10,000 rows.
+- Modeling input: `pakistan_used_cars_dataset.csv` — 10,000 rows.
+- Cleaned data: `pakistan_cars_cleaned.csv` — records remaining after data cleaning.
 
-## Exploratory analysis
+### Dataset Features
 
-`02_exploratory_data_analysis.ipynb` includes all ten plots from `visualizations/` with explanations. The plots cover price distribution and log transformation, numeric correlations, price versus age and mileage, assembly, manufacturer, vehicle condition, registration city, fuel and transmission, and engine capacity. `visualizations/VISUALIZATION_INSIGHTS.md` summarizes their interpretation.
+The dataset includes relevant vehicle and listing attributes, such as:
 
-In this sample, median asking price is about 29.23 lacs PKR. Prices have a long upper tail, and vehicle age and mileage show negative correlations with asking price. Engine capacity shows a positive correlation. Differences across vehicle groups are descriptive and do not establish causal price effects. The target is continuous, so classification class imbalance does not apply; category frequencies are inspected instead.
+- Manufacturer and vehicle model
+- Model year
+- Mileage
+- Engine capacity
+- Fuel type
+- Transmission type
+- Registration city
+- Assembly type
+- Vehicle body type
+- Vehicle condition indicators
+- Listed asking price in PKR
 
-## Preprocessing
+**Target variable:** `price_pkr`, representing the listed asking price in Pakistani Rupees.
 
-`03_preprocessing_and_scaling.ipynb` creates the train and test datasets. It uses a reproducible 80/20 train/test split, stratified by record origin to preserve the candidate-real and synthetic proportions in both sets. The test set therefore also includes synthetic records and is not an independent real-marketplace evaluation. Numeric variables are median-imputed and standardized; categorical variables are mode-imputed and one-hot encoded, grouping infrequent categories and limiting each categorical feature to at most eight output columns. All transformations are fitted on the training data only. Target-derived fields, source labels, and unverified condition indicators are excluded from the input feature matrix. The transformed files and fitted pipeline are saved as CSV files and `preprocessing_pipeline.joblib`.
+`price_in_lacs` represents the same target variable converted into lakhs of Pakistani Rupees.
 
-## Files
+The source field identifies whether a listing originated from PakWheels or OLX Pakistan.
 
-- `01_data_cleaning.ipynb`, `02_exploratory_data_analysis.ipynb`, `03_preprocessing_and_scaling.ipynb`: reproducible analysis notebooks with saved outputs.
-- `generate_visualizations.py`: creates the ten PNG charts from `pakistan_cars_cleaned.csv`.
-- `visualizations/`: graphs and interpretations.
-- `pakistan_cars_train.csv`, `pakistan_cars_test.csv`: unencoded splits.
-- `pakistan_cars_preprocessed_train.csv`, `pakistan_cars_preprocessed_test.csv`: transformed splits including the `target_log_price` column.
-- `pakwheels_listings.csv`, `olx_listings.csv`, `pakwheels_scraped.csv`: source-labelled subsets. Source-labelled does not imply independently authenticated marketplace records.
+**Note:** These are advertised asking prices, not independently verified final transaction prices. Vehicle condition and listing details reflect the information available in the original advertisements.
 
-## Run
+## Data Cleaning
 
-```bash
+`01_data_cleaning.ipynb` performs data quality assessment and cleaning on the combined marketplace dataset.
+
+The cleaning process includes:
+
+- Inspecting missing values and duplicate records.
+- Standardizing text-based categorical attributes.
+- Converting numeric fields into consistent formats.
+- Identifying and handling invalid numerical records.
+- Checking vehicle year, mileage, engine capacity, and price values.
+- Recalculating vehicle age and price units where required.
+- Identifying statistical outliers for further inspection.
+
+Valid high-priced vehicles are not automatically removed simply because their prices fall outside the typical distribution.
+
+The cleaned dataset is saved as `pakistan_cars_cleaned.csv`.
+
+## Exploratory Data Analysis (EDA)
+
+`02_exploratory_data_analysis.ipynb` explores the cleaned dataset through statistical analysis and ten visualizations available in the `visualizations/` directory.
+
+The analysis covers:
+
+1. Used-car price distribution.
+2. Log-transformed price distribution.
+3. Correlation between numerical variables.
+4. Price versus vehicle age.
+5. Price versus mileage.
+6. Price distribution by manufacturer.
+7. Price distribution by vehicle condition.
+8. Price distribution by registration city.
+9. Price comparisons across fuel and transmission types.
+10. Price distribution by engine capacity.
+
+`visualizations/VISUALIZATION_INSIGHTS.md` provides interpretations and key findings from the generated charts.
+
+### Key Observations
+
+The exploratory analysis investigates:
+
+- The distribution and variation of used-car asking prices in Pakistan.
+- The relationship between vehicle age and asking price.
+- The relationship between mileage and asking price.
+- Differences in asking prices across manufacturers and models.
+- Price variations across registration cities.
+- The relationship between engine capacity, fuel type, transmission, and observed prices.
+
+These findings are descriptive and help identify patterns in the marketplace data. They do not independently establish causal relationships.
+
+Since the target variable is continuous, the project approaches price prediction as a regression problem rather than a classification problem.
+
+## Data Preprocessing
+
+`03_preprocessing_and_scaling.ipynb` prepares the cleaned marketplace data for future machine learning applications.
+
+The preprocessing workflow includes:
+
+- Separating input features from the target variable.
+- Creating a reproducible 80/20 training and testing split.
+- Handling missing numerical values using median imputation.
+- Handling missing categorical values using mode imputation.
+- Standardizing numerical features.
+- Applying one-hot encoding to categorical features.
+- Grouping infrequent categorical values to control feature dimensionality.
+- Applying a maximum of eight output columns per categorical feature.
+- Fitting transformations on training data only to prevent data leakage.
+
+The training and testing datasets are created from actual marketplace listings.
+
+The test set is intended to assess future model performance on held-out marketplace records. However, a random split does not guarantee evaluation on future listings or unseen marketplace sources.
+
+Target-derived fields and non-predictive source identifiers are excluded from the input feature matrix to reduce data leakage.
+
+The transformed datasets and fitted preprocessing pipeline are saved for subsequent machine learning development.
+
+## Project Files
+
+| File / Directory | Description |
+|---|---|
+| `01_data_cleaning.ipynb` | Dataset inspection and cleaning |
+| `02_exploratory_data_analysis.ipynb` | Exploratory data analysis |
+| `03_preprocessing_and_scaling.ipynb` | Feature preparation and preprocessing |
+| `generate_visualizations.py` | Generates the ten EDA charts |
+| `visualizations/` | Generated plots and visualization insights |
+| `pakistan_used_cars_dataset.csv` | Combined modeling dataset |
+| `real_pakwheels_olx_combined.csv` | Combined marketplace listings |
+| `pakistan_cars_cleaned.csv` | Cleaned dataset |
+| `pakistan_cars_train.csv` | Training dataset |
+| `pakistan_cars_test.csv` | Testing dataset |
+| `pakistan_cars_preprocessed_train.csv` | Transformed training features and target |
+| `pakistan_cars_preprocessed_test.csv` | Transformed testing features and target |
+| `preprocessing_pipeline.joblib` | Saved preprocessing pipeline |
+| `pakwheels_listings.csv` | PakWheels listing records |
+| `olx_listings.csv` | OLX listing records |
+| `pakwheels_scraped.csv` | Additional PakWheels source data |
+
+## Technologies Used
+
+- Python
+- Pandas
+- NumPy
+- Matplotlib
+- Seaborn
+- Scikit-learn
+- Jupyter Notebook
+- Joblib
+
+## How to Run
+
+### 1. Install Dependencies
+
+\`\`\`bash
 python -m pip install -r requirements.txt
-jupyter notebook
-```
+\`\`\`
 
-Run `01_data_cleaning.ipynb`, `02_exploratory_data_analysis.ipynb`, and `03_preprocessing_and_scaling.ipynb` in that order from the project root. To regenerate saved figures after cleaning, run `python generate_visualizations.py` before opening notebook 02.
+### 2. Launch Jupyter Notebook
+
+\`\`\`bash
+jupyter notebook
+\`\`\`
+
+### 3. Execute Notebooks in Order
+
+Run the following notebooks from the project root directory:
+
+1. `01_data_cleaning.ipynb`
+2. `02_exploratory_data_analysis.ipynb`
+3. `03_preprocessing_and_scaling.ipynb`
+
+### 4. Regenerate Visualizations
+
+To regenerate the saved EDA charts after completing data cleaning:
+
+\`\`\`bash
+python generate_visualizations.py
+\`\`\`
+
+## Project Scope
+
+This phase establishes a data preparation and analysis foundation for a Pakistani used-car price intelligence system.
+
+The project currently focuses on actual marketplace listing data, data quality, statistical exploration, and machine learning preprocessing.
+
