@@ -1,0 +1,350 @@
+{
+  "makes": [
+    "Audi",
+    "BAIC",
+    "BMW",
+    "BYD",
+    "Changan",
+    "Chery",
+    "DFSK",
+    "Daewoo",
+    "Daihatsu",
+    "Deepal",
+    "FAW",
+    "Ford",
+    "Haval",
+    "Honda",
+    "Hyundai",
+    "Isuzu",
+    "JAC",
+    "Jaecoo",
+    "Jeep",
+    "Jetour",
+    "KIA",
+    "MG",
+    "Mazda",
+    "Mercedes",
+    "Mercedes Benz",
+    "Mitsubishi",
+    "Nissan",
+    "Prince",
+    "Proton",
+    "SsangYong",
+    "Subaru",
+    "Suzuki",
+    "Tank",
+    "Toyota"
+  ],
+  "models_by_make": {
+    "Audi": [
+      "A3",
+      "Q7",
+      "Standard"
+    ],
+    "BAIC": [
+      "Standard"
+    ],
+    "BMW": [
+      "Standard"
+    ],
+    "BYD": [
+      "Standard"
+    ],
+    "Changan": [
+      "Alsvin",
+      "Karvaan",
+      "Oshan X7",
+      "Standard"
+    ],
+    "Chery": [
+      "Standard",
+      "Tiggo",
+      "Tiggo 4 Pro",
+      "Tiggo 8 Pro"
+    ],
+    "DFSK": [
+      "Glory",
+      "Glory 580"
+    ],
+    "Daewoo": [
+      "Standard"
+    ],
+    "Daihatsu": [
+      "Cast",
+      "Corolla",
+      "Cuore",
+      "Hijet",
+      "Mira",
+      "Move",
+      "Standard",
+      "Taft",
+      "Tanto"
+    ],
+    "Deepal": [
+      "Standard"
+    ],
+    "FAW": [
+      "Standard"
+    ],
+    "Ford": [
+      "Standard"
+    ],
+    "Haval": [
+      "H6",
+      "Jolion",
+      "Standard"
+    ],
+    "Honda": [
+      "BR-V",
+      "City",
+      "Civic",
+      "Corolla",
+      "Fit",
+      "Freed",
+      "Grace",
+      "HR-V",
+      "N-Box",
+      "Standard",
+      "Vezel"
+    ],
+    "Hyundai": [
+      "Corolla",
+      "Elantra",
+      "Sonata",
+      "Standard",
+      "Tucson"
+    ],
+    "Isuzu": [
+      "Standard"
+    ],
+    "JAC": [
+      "Standard"
+    ],
+    "Jaecoo": [
+      "Standard"
+    ],
+    "Jeep": [
+      "Standard"
+    ],
+    "Jetour": [
+      "Standard"
+    ],
+    "KIA": [
+      "Picanto",
+      "Sportage",
+      "Standard",
+      "Stonic"
+    ],
+    "MG": [
+      "HS"
+    ],
+    "Mazda": [
+      "Flair"
+    ],
+    "Mercedes": [
+      "Benz",
+      "S",
+      "Standard"
+    ],
+    "Mercedes Benz": [
+      "Standard"
+    ],
+    "Mitsubishi": [
+      "Ek Wagon",
+      "Every",
+      "Standard"
+    ],
+    "Nissan": [
+      "Clipper",
+      "Corolla",
+      "Dayz",
+      "Juke",
+      "Note",
+      "Roox",
+      "Serena",
+      "Standard",
+      "Sunny"
+    ],
+    "Prince": [
+      "Standard"
+    ],
+    "Proton": [
+      "Standard",
+      "X70"
+    ],
+    "SsangYong": [
+      "Standard"
+    ],
+    "Subaru": [
+      "Standard"
+    ],
+    "Suzuki": [
+      "Alto",
+      "Bolan",
+      "City",
+      "Corolla",
+      "Cultus",
+      "Every",
+      "Hustler",
+      "Jimny",
+      "Mehran",
+      "Mira",
+      "Ravi",
+      "Spacia",
+      "Standard",
+      "Swift",
+      "Vitz",
+      "Wagon R"
+    ],
+    "Tank": [
+      "Tank"
+    ],
+    "Toyota": [
+      "Aqua",
+      "C-HR",
+      "Camry",
+      "Corolla",
+      "Crown",
+      "Fortuner",
+      "Hilux",
+      "Land Cruiser",
+      "Mehran",
+      "Passo",
+      "Prado",
+      "Premio",
+      "Prius",
+      "Raize",
+      "Roomy",
+      "Rush",
+      "Standard",
+      "Tank",
+      "Vezel",
+      "Vitz",
+      "Wagon R",
+      "Yaris"
+    ]
+  },
+  "cities": [
+    "60 Mil",
+    "Abbottabad",
+    "Bagh (Ajk)",
+    "Bannu",
+    "Chunian",
+    "Daska",
+    "Faisalabad",
+    "Gujar Khan",
+    "Gujranwala",
+    "Gujrat",
+    "Hafizabad",
+    "Hub-Balochistan",
+    "Hyderabad",
+    "Islamabad",
+    "Jatoi",
+    "Jhelum",
+    "Kahror Pakka",
+    "Kala shah kaku",
+    "Kamra",
+    "Kandh kot",
+    "Karachi",
+    "Kharian",
+    "Kohat",
+    "Lahore",
+    "Layyah",
+    "Lodhran",
+    "Mandi bahauddin",
+    "Mardan",
+    "Mian Channu",
+    "Mian Wali",
+    "Mirpur khas",
+    "Multan",
+    "Nankana sahib",
+    "Narowal",
+    "Nawabshah",
+    "Nowshera",
+    "Nowshera cantt",
+    "Peshawar",
+    "Pindi Bhattian",
+    "Quetta",
+    "Rawalpindi",
+    "Rawat",
+    "Sahiwal",
+    "Sargodha",
+    "Shakargarh",
+    "Sialkot",
+    "Swabi",
+    "Taxila",
+    "Upper Dir",
+    "Wah Cantt"
+  ],
+  "transmissions": [
+    "Automatic",
+    "Manual"
+  ],
+  "fuel_types": [
+    "CNG",
+    "Cng",
+    "Diesel",
+    "Electric",
+    "Hybrid",
+    "LPG",
+    "PHEV",
+    "Petrol",
+    "REEV"
+  ],
+  "assemblies": [
+    "Imported",
+    "Local"
+  ],
+  "body_types": [
+    "Crossover",
+    "Hatchback",
+    "Pickup",
+    "SUV",
+    "Sedan",
+    "Van"
+  ],
+  "benchmark": [
+    {
+      "Model": "Linear Regression",
+      "MAE_Lacs": 6.029,
+      "MAE_PKR": 602908,
+      "RMSE_Lacs": 12.057,
+      "R2_Score": 0.8882
+    },
+    {
+      "Model": "Ridge Regression",
+      "MAE_Lacs": 6.184,
+      "MAE_PKR": 618369,
+      "RMSE_Lacs": 11.439,
+      "R2_Score": 0.8994
+    },
+    {
+      "Model": "Decision Tree",
+      "MAE_Lacs": 4.634,
+      "MAE_PKR": 463402,
+      "RMSE_Lacs": 12.315,
+      "R2_Score": 0.8834
+    },
+    {
+      "Model": "Random Forest",
+      "MAE_Lacs": 3.215,
+      "MAE_PKR": 321453,
+      "RMSE_Lacs": 8.4,
+      "R2_Score": 0.9458
+    },
+    {
+      "Model": "Gradient Boosting",
+      "MAE_Lacs": 2.701,
+      "MAE_PKR": 270087,
+      "RMSE_Lacs": 7.198,
+      "R2_Score": 0.9602
+    },
+    {
+      "Model": "XGBoost Regressor",
+      "MAE_Lacs": 2.352,
+      "MAE_PKR": 235210,
+      "RMSE_Lacs": 5.975,
+      "R2_Score": 0.9725
+    }
+  ]
+}

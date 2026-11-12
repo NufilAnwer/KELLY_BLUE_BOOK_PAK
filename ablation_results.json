@@ -1,0 +1,18 @@
+[
+  {
+    "Configuration": "Baseline (Vehicle Specs Only)",
+    "Features_Used": "Make, Model, Year, Mileage, Engine CC, Transmission, Fuel, City, Assembly, Body Type (10 features)",
+    "MAE_Lacs": 4.491,
+    "MAE_PKR": 449109,
+    "RMSE_Lacs": 9.572,
+    "R2_Score": 0.9296
+  },
+  {
+    "Configuration": "PakValuate Pro (Specs + 15-Panel Audit)",
+    "Features_Used": "All Vehicle Specs + 11 Panel Conditions + Damaged/Putty/Replaced Counts + Seals + Accidental (28 features)",
+    "MAE_Lacs": 2.337,
+    "MAE_PKR": 233699,
+    "RMSE_Lacs": 5.833,
+    "R2_Score": 0.9738
+  }
+]

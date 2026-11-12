@@ -1,0 +1,536 @@
+{
+  "cities": [
+    "Faisalabad",
+    "Gujranwala",
+    "Islamabad",
+    "Karachi",
+    "Lahore",
+    "Multan",
+    "Peshawar",
+    "Rawalpindi",
+    "Sialkot",
+    "Unregistered"
+  ],
+  "fuel_types": [
+    "Diesel",
+    "Hybrid",
+    "Petrol"
+  ],
+  "make_models": {
+    "Changan": [
+      "Alsvin",
+      "Karvaan"
+    ],
+    "Daihatsu": [
+      "Cuore",
+      "Mira"
+    ],
+    "Honda": [
+      "BR-V",
+      "City",
+      "Civic",
+      "Vezel"
+    ],
+    "Hyundai": [
+      "Elantra",
+      "Sonata",
+      "Tucson"
+    ],
+    "KIA": [
+      "Picanto",
+      "Sportage",
+      "Stonic"
+    ],
+    "MG": [
+      "HS"
+    ],
+    "Nissan": [
+      "Dayz"
+    ],
+    "Suzuki": [
+      "Alto",
+      "Bolan",
+      "Cultus",
+      "Cultus (Old)",
+      "Every",
+      "Mehran",
+      "Swift",
+      "Swift (Old)",
+      "Wagon R"
+    ],
+    "Toyota": [
+      "Aqua",
+      "Corolla",
+      "Fortuner",
+      "Hilux",
+      "Prado",
+      "Prius",
+      "Vitz",
+      "Yaris"
+    ]
+  },
+  "makes": [
+    "Changan",
+    "Daihatsu",
+    "Honda",
+    "Hyundai",
+    "KIA",
+    "MG",
+    "Nissan",
+    "Suzuki",
+    "Toyota"
+  ],
+  "max_year": 2024,
+  "min_year": 2004,
+  "model_details": {
+    "Alsvin": {
+      "avg_price_lacs": 38.03,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Changan",
+      "max_year": 2024,
+      "min_year": 2021,
+      "variants": [
+        "1.5 Lumiere DCT"
+      ]
+    },
+    "Alto": {
+      "avg_price_lacs": 22.94,
+      "default_engine_cc": 660,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Suzuki",
+      "max_year": 2024,
+      "min_year": 2019,
+      "variants": [
+        "VXL AGS",
+        "VXR"
+      ]
+    },
+    "Aqua": {
+      "avg_price_lacs": 23.58,
+      "default_engine_cc": 1500,
+      "default_fuel": "Hybrid",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2021,
+      "min_year": 2013,
+      "variants": [
+        "Hybrid S"
+      ]
+    },
+    "BR-V": {
+      "avg_price_lacs": 36.99,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Honda",
+      "max_year": 2024,
+      "min_year": 2017,
+      "variants": [
+        "i-VTEC S"
+      ]
+    },
+    "Bolan": {
+      "avg_price_lacs": 10.51,
+      "default_engine_cc": 800,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Suzuki",
+      "max_year": 2024,
+      "min_year": 2010,
+      "variants": [
+        "VX Euro II"
+      ]
+    },
+    "City": {
+      "avg_price_lacs": 24.61,
+      "default_engine_cc": 1300,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Honda",
+      "max_year": 2024,
+      "min_year": 2004,
+      "variants": [
+        "1.3 i-VTEC",
+        "1.5 Aspire CVT (New Shape)",
+        "Aspire 1.5 Prosmatec",
+        "i-DSI 1.3"
+      ]
+    },
+    "Civic": {
+      "avg_price_lacs": 40.13,
+      "default_engine_cc": 1800,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Honda",
+      "max_year": 2024,
+      "min_year": 2006,
+      "variants": [
+        "1.8 i-VTEC Oriel (X)",
+        "Oriel 1.5 Turbo (11th Gen)",
+        "RS Turbo 1.5",
+        "Rebirth 1.8 VTi Oriel",
+        "Reborn 1.8 Prosmatec"
+      ]
+    },
+    "Corolla": {
+      "avg_price_lacs": 37.59,
+      "default_engine_cc": 1300,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2024,
+      "min_year": 2010,
+      "variants": [
+        "Altis 1.6",
+        "Altis Grande 1.8",
+        "GLi 1.3",
+        "GLi 1.3 Automatic"
+      ]
+    },
+    "Cultus": {
+      "avg_price_lacs": 31.83,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Suzuki",
+      "max_year": 2024,
+      "min_year": 2017,
+      "variants": [
+        "Auto Gear Shift",
+        "VXL"
+      ]
+    },
+    "Cultus (Old)": {
+      "avg_price_lacs": 8.15,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Suzuki",
+      "max_year": 2016,
+      "min_year": 2008,
+      "variants": [
+        "Euro II"
+      ]
+    },
+    "Cuore": {
+      "avg_price_lacs": 4.98,
+      "default_engine_cc": 800,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Daihatsu",
+      "max_year": 2012,
+      "min_year": 2004,
+      "variants": [
+        "CX Eco"
+      ]
+    },
+    "Dayz": {
+      "avg_price_lacs": 18.38,
+      "default_engine_cc": 660,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Nissan",
+      "max_year": 2022,
+      "min_year": 2014,
+      "variants": [
+        "Highway Star"
+      ]
+    },
+    "Elantra": {
+      "avg_price_lacs": 58.13,
+      "default_engine_cc": 2000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Hyundai",
+      "max_year": 2024,
+      "min_year": 2021,
+      "variants": [
+        "GLS 2.0"
+      ]
+    },
+    "Every": {
+      "avg_price_lacs": 18.14,
+      "default_engine_cc": 660,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Suzuki",
+      "max_year": 2023,
+      "min_year": 2015,
+      "variants": [
+        "PA / Join"
+      ]
+    },
+    "Fortuner": {
+      "avg_price_lacs": 153.93,
+      "default_engine_cc": 2800,
+      "default_fuel": "Diesel",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2024,
+      "min_year": 2018,
+      "variants": [
+        "Sigma 4 2.8 Diesel"
+      ]
+    },
+    "HS": {
+      "avg_price_lacs": 58.8,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "MG",
+      "max_year": 2024,
+      "min_year": 2020,
+      "variants": [
+        "Exclusive 1.5 Turbo"
+      ]
+    },
+    "Hilux": {
+      "avg_price_lacs": 131.21,
+      "default_engine_cc": 2800,
+      "default_fuel": "Diesel",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2024,
+      "min_year": 2018,
+      "variants": [
+        "Revo Rocco"
+      ]
+    },
+    "Karvaan": {
+      "avg_price_lacs": 22.56,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Changan",
+      "max_year": 2024,
+      "min_year": 2018,
+      "variants": [
+        "Plus"
+      ]
+    },
+    "Mehran": {
+      "avg_price_lacs": 5.54,
+      "default_engine_cc": 800,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Suzuki",
+      "max_year": 2019,
+      "min_year": 2006,
+      "variants": [
+        "VXR"
+      ]
+    },
+    "Mira": {
+      "avg_price_lacs": 19.65,
+      "default_engine_cc": 660,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Daihatsu",
+      "max_year": 2022,
+      "min_year": 2012,
+      "variants": [
+        "ES"
+      ]
+    },
+    "Picanto": {
+      "avg_price_lacs": 28.73,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "KIA",
+      "max_year": 2024,
+      "min_year": 2019,
+      "variants": [
+        "Automatic"
+      ]
+    },
+    "Prado": {
+      "avg_price_lacs": 146.2,
+      "default_engine_cc": 2700,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2020,
+      "min_year": 2008,
+      "variants": [
+        "TX 2.7"
+      ]
+    },
+    "Prius": {
+      "avg_price_lacs": 32.13,
+      "default_engine_cc": 1800,
+      "default_fuel": "Hybrid",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2021,
+      "min_year": 2012,
+      "variants": [
+        "1.8 S"
+      ]
+    },
+    "Sonata": {
+      "avg_price_lacs": 89.69,
+      "default_engine_cc": 2500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Hyundai",
+      "max_year": 2024,
+      "min_year": 2021,
+      "variants": [
+        "2.5"
+      ]
+    },
+    "Sportage": {
+      "avg_price_lacs": 61.54,
+      "default_engine_cc": 2000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "KIA",
+      "max_year": 2024,
+      "min_year": 2019,
+      "variants": [
+        "AWD",
+        "FWD"
+      ]
+    },
+    "Stonic": {
+      "avg_price_lacs": 45.13,
+      "default_engine_cc": 1400,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "KIA",
+      "max_year": 2024,
+      "min_year": 2021,
+      "variants": [
+        "EX+"
+      ]
+    },
+    "Swift": {
+      "avg_price_lacs": 41.56,
+      "default_engine_cc": 1200,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Suzuki",
+      "max_year": 2024,
+      "min_year": 2022,
+      "variants": [
+        "GLX CVT"
+      ]
+    },
+    "Swift (Old)": {
+      "avg_price_lacs": 15.0,
+      "default_engine_cc": 1300,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Suzuki",
+      "max_year": 2021,
+      "min_year": 2011,
+      "variants": [
+        "DLX 1.3"
+      ]
+    },
+    "Tucson": {
+      "avg_price_lacs": 69.84,
+      "default_engine_cc": 2000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Hyundai",
+      "max_year": 2024,
+      "min_year": 2020,
+      "variants": [
+        "AWD"
+      ]
+    },
+    "Vezel": {
+      "avg_price_lacs": 31.63,
+      "default_engine_cc": 1500,
+      "default_fuel": "Hybrid",
+      "default_transmission": "Automatic",
+      "make": "Honda",
+      "max_year": 2020,
+      "min_year": 2014,
+      "variants": [
+        "Hybrid Z"
+      ]
+    },
+    "Vitz": {
+      "avg_price_lacs": 18.52,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2020,
+      "min_year": 2012,
+      "variants": [
+        "F 1.0"
+      ]
+    },
+    "Wagon R": {
+      "avg_price_lacs": 24.63,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Manual",
+      "make": "Suzuki",
+      "max_year": 2024,
+      "min_year": 2014,
+      "variants": [
+        "VXL"
+      ]
+    },
+    "Yaris": {
+      "avg_price_lacs": 42.15,
+      "default_engine_cc": 1300,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2024,
+      "min_year": 2020,
+      "variants": [
+        "ATIV 1.3 CVT",
+        "ATIV X 1.5 CVT"
+      ]
+    }
+  },
+  "piece_conditions": [
+    {
+      "color": "#10b981",
+      "id": "genuine",
+      "label": "Genuine (Original Paint)"
+    },
+    {
+      "color": "#f59e0b",
+      "id": "touchup_no_putty",
+      "label": "Touchup / Shower (No Poteen)"
+    },
+    {
+      "color": "#ef4444",
+      "id": "putty",
+      "label": "Repainted With Poteen / Putty"
+    },
+    {
+      "color": "#8b5cf6",
+      "id": "replaced",
+      "label": "Replaced / Changed Piece"
+    }
+  ],
+  "piece_names": [
+    "bonnet",
+    "roof",
+    "trunk",
+    "front_left_door",
+    "front_right_door",
+    "rear_left_door",
+    "rear_right_door",
+    "front_left_fender",
+    "front_right_fender",
+    "rear_left_fender",
+    "rear_right_fender"
+  ],
+  "transmissions": [
+    "Automatic",
+    "Manual"
+  ]
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "Model": "Linear Regression",
+    "MAE_Lacs": 6.029,
+    "MAE_PKR": 602908,
+    "RMSE_Lacs": 12.057,
+    "R2_Score": 0.8882,
+    "Train_Time_Sec": 0.24
+  },
+  {
+    "Model": "Ridge Regression",
+    "MAE_Lacs": 6.183,
+    "MAE_PKR": 618348,
+    "RMSE_Lacs": 11.438,
+    "R2_Score": 0.8994,
+    "Train_Time_Sec": 0.13
+  },
+  {
+    "Model": "Decision Tree",
+    "MAE_Lacs": 4.567,
+    "MAE_PKR": 456740,
+    "RMSE_Lacs": 11.767,
+    "R2_Score": 0.8935,
+    "Train_Time_Sec": 0.19
+  },
+  {
+    "Model": "Random Forest",
+    "MAE_Lacs": 3.263,
+    "MAE_PKR": 326288,
+    "RMSE_Lacs": 8.357,
+    "R2_Score": 0.9463,
+    "Train_Time_Sec": 2.41
+  },
+  {
+    "Model": "Gradient Boosting",
+    "MAE_Lacs": 2.73,
+    "MAE_PKR": 273022,
+    "RMSE_Lacs": 6.6,
+    "R2_Score": 0.9665,
+    "Train_Time_Sec": 13.64
+  },
+  {
+    "Model": "XGBoost Regressor",
+    "MAE_Lacs": 2.337,
+    "MAE_PKR": 233699,
+    "RMSE_Lacs": 5.833,
+    "R2_Score": 0.9738,
+    "Train_Time_Sec": 0.99
+  }
+]
