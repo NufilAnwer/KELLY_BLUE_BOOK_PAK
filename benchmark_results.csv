@@ -1,0 +1,7 @@
+Model,MAE_Lacs,MAE_PKR,RMSE_Lacs,R2_Score,Train_Time_Sec
+Linear Regression,6.029,602908,12.057,0.8882,0.24
+Ridge Regression,6.183,618348,11.438,0.8994,0.13
+Decision Tree,4.567,456740,11.767,0.8935,0.19
+Random Forest,3.263,326288,8.357,0.9463,2.41
+Gradient Boosting,2.73,273022,6.6,0.9665,13.64
+XGBoost Regressor,2.337,233699,5.833,0.9738,0.99

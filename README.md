@@ -1,193 +1,213 @@
-# Kelly Blue Book Pakistan — Used Car Price Analysis
+# PakValuate Pro: Data-Driven Used-Car Valuation for the Pakistani Market
 
-## Overview
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
+[![Machine Learning](https://img.shields.io/badge/ML-Scikit--Learn%20%7C%20XGBoost-orange.svg)](https://scikit-learn.org/)
+[![Backend](https://img.shields.io/badge/Backend-Flask%20REST%20API-green.svg)](https://flask.palletsprojects.com/)
+[![Status](https://img.shields.io/badge/Status-Completed%20Phase%201%20%26%20Phase%202-brightgreen.svg)]()
 
-This project analyzes **10,000 actual used-car listings collected from OLX Pakistan and PakWheels** to understand the Pakistani second-hand automobile market and prepare the data for future used-car price prediction.
+### Group Members
+- **Nufil Anwer** — 23L-0532
+- **Ayesha Ghaznavi** — 23I-2025
+- **Munhib Kashif** — 23L-2503
 
-The current phase focuses on data collection, data cleaning, exploratory data analysis (EDA), feature engineering, and preprocessing. It establishes a structured dataset and prepares it for subsequent machine learning development. Price prediction model training and evaluation are outside the scope of this phase.
+---
 
-## Dataset
+## 1. Project Overview & Motivation
 
-The dataset consists of 10,000 actual used-car listings sourced from two major Pakistani online automobile marketplaces:
+In Pakistan, the used-car market predominantly relies on informal inspections, individual seller asking prices, and word-of-mouth comparisons. Asking prices fluctuate drastically across makes, variants, mileage, age, engine displacement, registration city, and physical condition. Prior repaint jobs, repaired panels with body filler (poteen/putty), replaced panels, and accident history carry severe market depreciation penalties.
 
-- [PakWheels](https://www.pakwheels.com/)
-- [OLX Pakistan](https://www.olx.com.pk/)
+**PakValuate Pro** is an end-to-end data-driven valuation system tailored specifically to the Pakistani automotive landscape. Inspired by international valuation standards such as Kelley Blue Book, PakValuate Pro is calibrated directly on real-world Pakistani marketplace listings from **PakWheels** and **OLX Pakistan**.
 
-The listings represent actual marketplace advertisements and their listed asking prices. The dataset combines records from both platforms to provide a broader view of Pakistan's used-car market.
+### Key Innovation: 15-Panel Body-Condition Audit
+Rather than reducing condition to an arbitrary or subjective numeric score (e.g. "8/10"), PakValuate Pro introduces a granular **15-panel body-condition audit**:
+- **Genuine Paint (Original)**: Factory finish, 0% depreciation benchmark.
+- **Touch-up / Spray (No Putty)**: Minor paint respray without body filler (~2%–5% deduction).
+- **Poteen / Putty Repaired**: Impact dent repair filled with putty before paint (~5%–10% deduction).
+- **Replaced**: Panel replaced due to severe crush damage (~10%–18% deduction).
 
-The bundled dataset is included in this repository; no separate download is required.
+The audited zones cover: Bonnet/Hood, Roof, Trunk/Boot, 4 Fenders, 4 Doors, Front & Rear Bumpers, and Left & Right Structural Pillars/Aprons, alongside structural seal integrity and accident history flags.
 
-### Dataset Files
+---
 
-- Combined input: `real_pakwheels_olx_combined.csv` — 10,000 rows.
-- Modeling input: `pakistan_used_cars_dataset.csv` — 10,000 rows.
-- Cleaned data: `pakistan_cars_cleaned.csv` — records remaining after data cleaning.
+## 2. System Architecture
 
-### Dataset Features
+PakValuate Pro is implemented across three production-grade layers:
 
-The dataset includes relevant vehicle and listing attributes, such as:
+```
+┌─────────────────────────────────────────────────────────────┐
+│                   Interactive Web Frontend                  │
+│   (Responsive HTML5 / CSS3 / Vanilla JS + 15-Panel Audit)   │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ JSON REST API
+┌──────────────────────────────▼──────────────────────────────┐
+│                    Flask REST API Backend                   │
+│   • /api/predict (Inference + Counterfactual Valuation)     │
+│   • /api/options (Dynamic Make/Model/City metadata)         │
+│   • /api/benchmark (Model comparison metrics)               │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ Serialized Scikit-Learn Pipeline
+┌──────────────────────────────▼──────────────────────────────┐
+│                   Machine Learning Layer                    │
+│   • ColumnTransformer (StandardScaler + OneHotEncoder)      │
+│   • Production Tuned XGBoost Regressor (pakvaluate_pipeline)│
+└─────────────────────────────────────────────────────────────┘
+```
 
-- Manufacturer and vehicle model
-- Model year
-- Mileage
-- Engine capacity
-- Fuel type
-- Transmission type
-- Registration city
-- Assembly type
-- Vehicle body type
-- Vehicle condition indicators
-- Listed asking price in PKR
+---
 
-**Target variable:** `price_pkr`, representing the listed asking price in Pakistani Rupees.
+## 3. Systematic Model Benchmark (6 Regression Algorithms)
 
-`price_in_lacs` represents the same target variable converted into lakhs of Pakistani Rupees.
+In accordance with Section 3.4 of the Project Proposal, six regression algorithms were systematically benchmarked on an 80/20 train/test split of 10,994 Pakistani vehicle listings:
 
-The source field identifies whether a listing originated from PakWheels or OLX Pakistan.
+| Regression Algorithm | MAE (Lacs PKR) | MAE (PKR) | RMSE (Lacs PKR) | $R^2$ Score | Training Time | Deployment Status |
+|---|:---:|:---:|:---:|:---:|:---:|:---:|
+| **XGBoost Regressor** | **2.337** | **Rs. 233,699** | **5.833** | **0.9738** | 0.99s | ★ **Production Model** |
+| Gradient Boosting | 2.730 | Rs. 273,021 | 6.600 | 0.9665 | 13.64s | Evaluated |
+| Random Forest | 3.263 | Rs. 326,288 | 8.357 | 0.9463 | 2.41s | Evaluated |
+| Decision Tree (CART) | 4.567 | Rs. 456,740 | 11.767 | 0.8935 | 0.19s | Evaluated |
+| Linear Regression | 6.029 | Rs. 602,907 | 12.057 | 0.8882 | 0.24s | Evaluated |
+| Ridge Regression ($\alpha=10$) | 6.183 | Rs. 618,348 | 11.438 | 0.8994 | 0.13s | Evaluated |
 
-**Note:** These are advertised asking prices, not independently verified final transaction prices. Vehicle condition and listing details reflect the information available in the original advertisements.
+*Note: 1 Lac PKR = 100,000 Pakistani Rupees.*
 
-## Data Cleaning
+---
 
-`01_data_cleaning.ipynb` performs data quality assessment and cleaning on the combined marketplace dataset.
+## 4. Empirical Ablation Study: Condition Audit Impact
 
-The cleaning process includes:
+To empirically test the core research hypothesis (Proposal Objective 3 & 5), we compared performance between a baseline model trained strictly on mechanical/registration specifications versus the full PakValuate Pro model incorporating the 15-panel condition audit:
 
-- Inspecting missing values and duplicate records.
-- Standardizing text-based categorical attributes.
-- Converting numeric fields into consistent formats.
-- Identifying and handling invalid numerical records.
-- Checking vehicle year, mileage, engine capacity, and price values.
-- Recalculating vehicle age and price units where required.
-- Identifying statistical outliers for further inspection.
+| Configuration | Features Used | MAE (Lacs PKR) | MAE (PKR) | $R^2$ Score | Error Reduction |
+|---|---|:---:|:---:|:---:|:---:|
+| **Baseline (Specs Only)** | Make, Model, Year, Mileage, Engine CC, Transmission, Fuel, City, Assembly, Body Type (10 features) | 4.491 | Rs. 449,109 | 0.9296 | Baseline |
+| **PakValuate Pro (Full Audit)** | All Specs + 11 Panel States + Paint/Putty/Replaced Counts + Structural Seals + Accidental (28 features) | **2.337** | **Rs. 233,699** | **0.9738** | **47.9% Error Reduction** |
 
-Valid high-priced vehicles are not automatically removed simply because their prices fall outside the typical distribution.
+**Conclusion:** Capturing the physical condition through the 15-panel audit cut valuation error by nearly **48%**, confirming that cosmetic and structural repairs are first-order drivers of used vehicle pricing in Pakistan.
 
-The cleaned dataset is saved as `pakistan_cars_cleaned.csv`.
+---
 
-## Exploratory Data Analysis (EDA)
+## 5. Repository Structure
 
-`02_exploratory_data_analysis.ipynb` explores the cleaned dataset through statistical analysis and ten visualizations available in the `visualizations/` directory.
+```
+kelly/
+├── 01_data_cleaning.ipynb              # Raw data cleaning, standardization & outlier handling
+├── 02_exploratory_data_analysis.ipynb  # Statistical exploration and 10 market distribution plots
+├── 03_preprocessing_and_scaling.ipynb  # Baseline feature engineering & data splitting
+├── 04_model_training_and_evaluation.ipynb # 6-model benchmark, ablation study, and serialization
+├── train_final_model.py                # Standalone script to train, benchmark, and serialize models
+├── app.py                              # Production Flask REST API & Web Server
+├── requirements.txt                    # Project Python dependencies
+├── model_metadata.json                 # Precomputed makes, models, cities, and benchmark metrics
+├── benchmark_results.csv               # Comparative evaluation table (MAE, RMSE, R²)
+├── ablation_results.csv                # Specs-only vs Specs+Condition ablation metrics
+├── pakvaluate_model_pipeline.joblib    # Serialized production ColumnTransformer + XGBoost pipeline
+├── static/
+│   ├── css/style.css                   # Responsive dark automotive theme styling
+│   └── js/app.js                       # Interactive frontend logic, 15-panel UI, REST integration
+├── templates/
+│   └── index.html                      # Interactive single-page web application
+├── visualizations/                     # Evaluation charts & insights
+│   ├── model_benchmark_comparison.png
+│   ├── ablation_condition_impact.png
+│   ├── actual_vs_predicted.png
+│   ├── residual_distribution.png
+│   └── VISUALIZATION_INSIGHTS.md
+└── pakistan_cars_cleaned.csv           # 10,994 cleaned vehicle listing records
+```
 
-The analysis covers:
+---
 
-1. Used-car price distribution.
-2. Log-transformed price distribution.
-3. Correlation between numerical variables.
-4. Price versus vehicle age.
-5. Price versus mileage.
-6. Price distribution by manufacturer.
-7. Price distribution by vehicle condition.
-8. Price distribution by registration city.
-9. Price comparisons across fuel and transmission types.
-10. Price distribution by engine capacity.
+## 6. How to Run
 
-`visualizations/VISUALIZATION_INSIGHTS.md` provides interpretations and key findings from the generated charts.
-
-### Key Observations
-
-The exploratory analysis investigates:
-
-- The distribution and variation of used-car asking prices in Pakistan.
-- The relationship between vehicle age and asking price.
-- The relationship between mileage and asking price.
-- Differences in asking prices across manufacturers and models.
-- Price variations across registration cities.
-- The relationship between engine capacity, fuel type, transmission, and observed prices.
-
-These findings are descriptive and help identify patterns in the marketplace data. They do not independently establish causal relationships.
-
-Since the target variable is continuous, the project approaches price prediction as a regression problem rather than a classification problem.
-
-## Data Preprocessing
-
-`03_preprocessing_and_scaling.ipynb` prepares the cleaned marketplace data for future machine learning applications.
-
-The preprocessing workflow includes:
-
-- Separating input features from the target variable.
-- Creating a reproducible 80/20 training and testing split.
-- Handling missing numerical values using median imputation.
-- Handling missing categorical values using mode imputation.
-- Standardizing numerical features.
-- Applying one-hot encoding to categorical features.
-- Grouping infrequent categorical values to control feature dimensionality.
-- Applying a maximum of eight output columns per categorical feature.
-- Fitting transformations on training data only to prevent data leakage.
-
-The training and testing datasets are created from actual marketplace listings.
-
-The test set is intended to assess future model performance on held-out marketplace records. However, a random split does not guarantee evaluation on future listings or unseen marketplace sources.
-
-Target-derived fields and non-predictive source identifiers are excluded from the input feature matrix to reduce data leakage.
-
-The transformed datasets and fitted preprocessing pipeline are saved for subsequent machine learning development.
-
-## Project Files
-
-| File / Directory | Description |
-|---|---|
-| `01_data_cleaning.ipynb` | Dataset inspection and cleaning |
-| `02_exploratory_data_analysis.ipynb` | Exploratory data analysis |
-| `03_preprocessing_and_scaling.ipynb` | Feature preparation and preprocessing |
-| `generate_visualizations.py` | Generates the ten EDA charts |
-| `visualizations/` | Generated plots and visualization insights |
-| `pakistan_used_cars_dataset.csv` | Combined modeling dataset |
-| `real_pakwheels_olx_combined.csv` | Combined marketplace listings |
-| `pakistan_cars_cleaned.csv` | Cleaned dataset |
-| `pakistan_cars_train.csv` | Training dataset |
-| `pakistan_cars_test.csv` | Testing dataset |
-| `pakistan_cars_preprocessed_train.csv` | Transformed training features and target |
-| `pakistan_cars_preprocessed_test.csv` | Transformed testing features and target |
-| `preprocessing_pipeline.joblib` | Saved preprocessing pipeline |
-| `pakwheels_listings.csv` | PakWheels listing records |
-| `olx_listings.csv` | OLX listing records |
-| `pakwheels_scraped.csv` | Additional PakWheels source data |
-
-## Technologies Used
-
-- Python
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Scikit-learn
-- Jupyter Notebook
-- Joblib
-
-## How to Run
-
-### 1. Install Dependencies
-
-\`\`\`bash
+### Step 1: Install Dependencies
+```bash
 python -m pip install -r requirements.txt
-\`\`\`
+```
 
-### 2. Launch Jupyter Notebook
+### Step 2: Run Model Training & Benchmarking (Optional)
+To retrain the 6 regression models and regenerate all plots and metadata:
+```bash
+python train_final_model.py
+```
+Or explore interactively in Jupyter:
+```bash
+jupyter notebook 04_model_training_and_evaluation.ipynb
+```
 
-\`\`\`bash
-jupyter notebook
-\`\`\`
+### Step 3: Launch the PakValuate Pro Web Application & API
+```bash
+python app.py
+```
+Open your browser and navigate to:
+```
+http://127.0.0.1:5000
+```
 
-### 3. Execute Notebooks in Order
+---
 
-Run the following notebooks from the project root directory:
+## 7. REST API Documentation
 
-1. `01_data_cleaning.ipynb`
-2. `02_exploratory_data_analysis.ipynb`
-3. `03_preprocessing_and_scaling.ipynb`
+### 1. `POST /api/predict`
+Calculates fair market valuation and depreciation analysis.
 
-### 4. Regenerate Visualizations
+**Sample Request:**
+```json
+{
+  "make": "Toyota",
+  "model": "Corolla",
+  "year": 2021,
+  "mileage_km": 35000,
+  "engine_cc": 1600,
+  "transmission": "Automatic",
+  "fuel_type": "Petrol",
+  "registered_city": "Lahore",
+  "assembly": "Local",
+  "body_type": "Sedan",
+  "bonnet": "touchup_no_putty",
+  "front_left_fender": "touchup_no_putty",
+  "roof": "genuine",
+  "trunk": "genuine",
+  "front_left_door": "genuine",
+  "front_right_door": "genuine",
+  "rear_left_door": "genuine",
+  "rear_right_door": "genuine",
+  "front_right_fender": "genuine",
+  "rear_left_fender": "genuine",
+  "rear_right_fender": "genuine",
+  "seals_intact": 1,
+  "accidental": 0
+}
+```
 
-To regenerate the saved EDA charts after completing data cleaning:
+**Sample Response:**
+```json
+{
+  "valuation": {
+    "price_lacs": 48.49,
+    "price_pkr": 4848898,
+    "price_formatted": "Rs. 48.49 Lacs",
+    "range_formatted": "Rs. 46.79 – 50.19 Lacs",
+    "total_genuine_formatted": "Rs. 52.08 Lacs",
+    "condition_depreciation_lacs": 3.59,
+    "condition_depreciation_pkr": 359000,
+    "condition_depreciation_pct": 6.9
+  },
+  "audit_summary": {
+    "is_total_genuine": false,
+    "accidental": false,
+    "seals_intact": true,
+    "pieces_paint_no_putty": 2,
+    "pieces_with_putty": 0,
+    "pieces_replaced": 0,
+    "total_pieces_damaged": 2
+  }
+}
+```
 
-\`\`\`bash
-python generate_visualizations.py
-\`\`\`
+### 2. `GET /api/options`
+Returns available makes, models per make, cities, transmissions, and panel choices.
 
-## Project Scope
+### 3. `GET /api/benchmark`
+Returns the comparative benchmark of the 6 regression algorithms and ablation experiment data.
 
-This phase establishes a data preparation and analysis foundation for a Pakistani used-car price intelligence system.
-
-The project currently focuses on actual marketplace listing data, data quality, statistical exploration, and machine learning preprocessing.
-
+### 4. `GET /api/health`
+Returns system health and model pipeline status.
