@@ -88,7 +88,6 @@ export const LiveMarketplace: React.FC = () => {
     [source, city, make, searchQuery, sort, offset],
   );
 
-  // Re-fetch on filter changes
   useEffect(() => {
     fetchListings(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -104,26 +103,26 @@ export const LiveMarketplace: React.FC = () => {
   };
 
   return (
-    <section id="live-marketplace" className="relative py-24 px-6 bg-black border-t border-white/10">
+    <section id="live-marketplace" className="relative py-24 px-6 bg-[#fbfbfd] border-t border-black/[0.08]">
       <div className="max-w-6xl mx-auto">
         {/* Section Header */}
         <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-10">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-500/10 border border-blue-500/20 text-blue-400 text-xs font-semibold tracking-wider uppercase mb-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-[#0071e3] text-xs font-semibold tracking-wider uppercase mb-3">
               <Shield size={12} />
               <span>Real-Time Market Feeds</span>
             </div>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-appleHeader">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1d1d1f] tracking-appleHeader">
               Live Verified Classifieds
             </h2>
-            <p className="text-sm text-neutral-400 mt-1">
+            <p className="text-sm text-[#6e6e73] mt-1">
               Active marketplace records parsed from PakWheels and OLX Pakistan with verified search links.
             </p>
           </div>
 
-          <div className="text-xs font-mono text-neutral-400">
-            Showing <strong className="text-white">{listings.length}</strong> of{' '}
-            <strong className="text-white">{totalCount.toLocaleString()}</strong> listings
+          <div className="text-xs font-mono text-[#86868b]">
+            Showing <strong className="text-[#1d1d1f]">{listings.length}</strong> of{' '}
+            <strong className="text-[#1d1d1f]">{totalCount.toLocaleString()}</strong> listings
           </div>
         </div>
 
@@ -134,8 +133,8 @@ export const LiveMarketplace: React.FC = () => {
             onClick={() => setSource('all')}
             className={`px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
               source === 'all'
-                ? 'bg-white text-black shadow-lg'
-                : 'bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10'
+                ? 'bg-[#1d1d1f] text-white shadow-md'
+                : 'bg-black/[0.04] text-[#515154] hover:bg-black/[0.08] border border-black/10'
             }`}
           >
             All Classifieds ({counts.all.toLocaleString()})
@@ -146,8 +145,8 @@ export const LiveMarketplace: React.FC = () => {
             onClick={() => setSource('pakwheels')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
               source === 'pakwheels'
-                ? 'bg-blue-600 text-white shadow-[0_0_20px_rgba(0,113,227,0.5)]'
-                : 'bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10'
+                ? 'bg-blue-600 text-white shadow-[0_0_15px_rgba(0,113,227,0.4)]'
+                : 'bg-black/[0.04] text-[#515154] hover:bg-black/[0.08] border border-black/10'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-red-500" />
@@ -159,8 +158,8 @@ export const LiveMarketplace: React.FC = () => {
             onClick={() => setSource('olx')}
             className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all ${
               source === 'olx'
-                ? 'bg-teal-600 text-white shadow-[0_0_20px_rgba(13,148,136,0.5)]'
-                : 'bg-white/5 text-neutral-300 hover:bg-white/10 border border-white/10'
+                ? 'bg-teal-600 text-white shadow-[0_0_15px_rgba(13,148,136,0.4)]'
+                : 'bg-black/[0.04] text-[#515154] hover:bg-black/[0.08] border border-black/10'
             }`}
           >
             <span className="w-2 h-2 rounded-full bg-amber-400" />
@@ -168,25 +167,23 @@ export const LiveMarketplace: React.FC = () => {
           </button>
         </div>
 
-        {/* Controls Bar: Search, City, Make, Sort */}
+        {/* Controls Bar */}
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 mb-10">
-          {/* Search Box */}
           <form onSubmit={handleSearchSubmit} className="relative sm:col-span-1">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search car, city..."
-              className="w-full bg-neutral-900/90 border border-white/15 text-white rounded-xl pl-9 pr-4 py-2.5 text-xs placeholder-neutral-500 focus:border-blue-500 outline-none"
+              className="w-full bg-white border border-neutral-300 text-[#1d1d1f] rounded-xl pl-9 pr-4 py-2.5 text-xs placeholder-neutral-400 focus:border-[#0071e3] outline-none shadow-sm"
             />
-            <Search size={14} className="absolute left-3 top-3 text-neutral-500" />
+            <Search size={14} className="absolute left-3 top-3 text-neutral-400" />
           </form>
 
-          {/* City Filter */}
           <select
             value={city}
             onChange={(e) => setCity(e.target.value)}
-            className="bg-neutral-900/90 border border-white/15 text-white rounded-xl px-3 py-2.5 text-xs focus:border-blue-500 outline-none"
+            className="bg-white border border-neutral-300 text-[#1d1d1f] rounded-xl px-3 py-2.5 text-xs focus:border-[#0071e3] outline-none shadow-sm"
           >
             {CITIES.map((c) => (
               <option key={c} value={c}>
@@ -195,11 +192,10 @@ export const LiveMarketplace: React.FC = () => {
             ))}
           </select>
 
-          {/* Make Filter */}
           <select
             value={make}
             onChange={(e) => setMake(e.target.value)}
-            className="bg-neutral-900/90 border border-white/15 text-white rounded-xl px-3 py-2.5 text-xs focus:border-blue-500 outline-none"
+            className="bg-white border border-neutral-300 text-[#1d1d1f] rounded-xl px-3 py-2.5 text-xs focus:border-[#0071e3] outline-none shadow-sm"
           >
             {MAKES.map((m) => (
               <option key={m} value={m}>
@@ -208,11 +204,10 @@ export const LiveMarketplace: React.FC = () => {
             ))}
           </select>
 
-          {/* Sort Selector */}
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="bg-neutral-900/90 border border-white/15 text-white rounded-xl px-3 py-2.5 text-xs focus:border-blue-500 outline-none"
+            className="bg-white border border-neutral-300 text-[#1d1d1f] rounded-xl px-3 py-2.5 text-xs focus:border-[#0071e3] outline-none shadow-sm"
           >
             <option value="default">Sort: Default Featured</option>
             <option value="price_asc">Price: Low to High</option>
@@ -235,10 +230,10 @@ export const LiveMarketplace: React.FC = () => {
                 key={item.id}
                 whileHover={{ y: -4 }}
                 transition={{ duration: 0.2 }}
-                className="rounded-2xl bg-neutral-900/80 backdrop-blur-2xl border border-white/10 overflow-hidden flex flex-col justify-between shadow-lg"
+                className="rounded-2xl bg-white border border-neutral-200/90 overflow-hidden flex flex-col justify-between shadow-[0_8px_25px_rgba(0,0,0,0.06)]"
               >
                 {/* Thumbnail */}
-                <div className="relative h-40 w-full bg-neutral-950 overflow-hidden">
+                <div className="relative h-40 w-full bg-neutral-100 overflow-hidden">
                   <img
                     src={proxiedImg}
                     alt={item.title}
@@ -253,19 +248,19 @@ export const LiveMarketplace: React.FC = () => {
                   {/* Badge */}
                   <div className="absolute top-2.5 right-2.5">
                     {isPW ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white bg-blue-600/90 backdrop-blur-md border border-blue-400/30">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white bg-blue-600/95 backdrop-blur-md shadow-sm">
                         <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
                         PakWheels
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white bg-teal-600/90 backdrop-blur-md border border-teal-400/30">
+                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white bg-teal-600/95 backdrop-blur-md shadow-sm">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                         OLX Pakistan
                       </span>
                     )}
                   </div>
 
-                  <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono text-neutral-300 bg-black/70 backdrop-blur-md">
+                  <div className="absolute bottom-2 left-2 px-2 py-0.5 rounded text-[10px] font-mono text-white bg-black/70 backdrop-blur-md">
                     {item.registered_city}
                   </div>
                 </div>
@@ -273,15 +268,15 @@ export const LiveMarketplace: React.FC = () => {
                 {/* Details */}
                 <div className="p-4 flex flex-col justify-between flex-1">
                   <div>
-                    <h4 className="text-xs font-bold text-white line-clamp-2 leading-snug">
+                    <h4 className="text-xs font-bold text-[#1d1d1f] line-clamp-2 leading-snug">
                       {item.title}
                     </h4>
 
-                    <div className="text-lg font-extrabold font-mono text-white mt-2">
+                    <div className="text-lg font-extrabold font-mono text-[#1d1d1f] mt-2">
                       {item.price_formatted}
                     </div>
 
-                    <div className="flex items-center gap-2 text-[11px] text-neutral-400 mt-1">
+                    <div className="flex items-center gap-2 text-[11px] text-[#86868b] mt-1">
                       <span>{item.year}</span>
                       <span>•</span>
                       <span>{item.mileage_formatted}</span>
@@ -292,7 +287,7 @@ export const LiveMarketplace: React.FC = () => {
                     href={item.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-3 w-full py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-white/10"
+                    className="mt-3 w-full py-2 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] text-[#1d1d1f] text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors border border-black/10"
                   >
                     <span>View Listing</span>
                     <ExternalLink size={12} />
@@ -310,7 +305,7 @@ export const LiveMarketplace: React.FC = () => {
               type="button"
               onClick={handleLoadMore}
               disabled={loading}
-              className="px-8 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white text-xs font-semibold flex items-center gap-2 border border-white/15 transition-all disabled:opacity-50"
+              className="px-8 py-3 rounded-full bg-black/[0.05] hover:bg-black/[0.08] text-[#1d1d1f] text-xs font-semibold flex items-center gap-2 border border-black/10 transition-all disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -329,4 +324,3 @@ export const LiveMarketplace: React.FC = () => {
 };
 
 export default LiveMarketplace;
-
