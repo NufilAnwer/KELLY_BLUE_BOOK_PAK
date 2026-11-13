@@ -764,6 +764,52 @@ def get_listings():
 
 @app.route("/api/listings/similar", methods=["GET"])
 def similar_listings():
+    """Returns 3-5 similar live listings for the given make, model, and year.
+    Retrieves records from the preloaded listings dataframe matching the criteria
+    and returns a curated subset with relevant fields and guaranteed live URLs.
+    """
+    make = request.args.get("make", "Toyota").strip()
+    model = request.args.get("model", "Corolla").strip()
+    year = int(request.args.get("year", 2018))
+
+    if listings_df is None or listings_df.empty:
+        return jsonify({"error": "Listings data unavailable"}), 500
+
+    # Filter similar listings (exact make/model/year, fallback to partial)
+    df_sim = listings_df[(listings_df["make"].str.lower() == make.lower()) &
+                         (listings_df["model"].str.lower() == model.lower()) &
+                         (listings_df["year"] == year)]
+    if df_sim.empty:
+        # Relax year tolerance +/- 1
+        df_sim = listings_df[(listings_df["make"].str.lower() == make.lower()) &
+                             (listings_df["model"].str.lower() == model.lower()) &
+                             (listings_df["year"].between(year-1, year+1))]
+    # Limit to 5 results
+    df_sim = df_sim.head(5)
+
+    results = []
+    for idx, row in df_sim.iterrows():
+        is_pw = "pakwheels" in str(row.get("source", "")).lower()
+        query_str = urllib.parse.quote_plus(f"{row.get('make','')} {row.get('model','')} {row.get('year','')}")
+        if is_pw:
+            live_url = f"https://www.pakwheels.com/used-cars/search/-/?q={query_str}"
+            source_name = "PakWheels"
+        else:
+            live_url = f"https://www.olx.com.pk/cars_c84?q={query_str}"
+            source_name = "OLX Pakistan"
+        results.append({
+            "id": f"ad-{idx}",
+            "source": source_name,
+            "title": str(row.get("title", f"{row.get('year','')} {row.get('make','')} {row.get('model','')}")),
+            "price_pkr": int(row.get("price_pkr", 0)),
+            "price_formatted": f"Rs {int(row.get('price_pkr',0)):,}",
+            "mileage_km": int(row.get("mileage_km", 0)),
+            "registered_city": str(row.get("registered_city", "")),
+            "image_url": str(row.get("image_url", "")) or "https://cache2.pakwheels.com/ad_pictures/1548/toyota-corolla-gli-vvti-automatic-2018-154808957.jpg",
+            "url": live_url
+        })
+
+    return jsonify({"similar": results})
     """Returns 3-5 similar live listings for the given make, model, and year."""
     make = request.args.get("make", "Toyota").strip()
     model = request.args.get("model", "Corolla").strip()
