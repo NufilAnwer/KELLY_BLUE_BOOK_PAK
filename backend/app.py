@@ -90,6 +90,40 @@ STRUCTURAL_PANELS = ["bonnet", "hood", "roof", "trunk", "left_pillar", "right_pi
 # ---------------------------------------------------------
 # Feature Normalization and Feature Engineering
 # ---------------------------------------------------------
+def safe_int(val, default=0):
+    if val is None:
+        return default
+    if isinstance(val, bool):
+        return 1 if val else 0
+    if isinstance(val, (int, float)):
+        return int(val)
+    val_str = str(val).strip().lower()
+    if val_str in ("none", "null", "undefined", "", "false", "no", "n/a", "clean"):
+        return default
+    if val_str in ("true", "yes"):
+        return 1
+    if val_str in ("minor",):
+        return 0
+    if val_str in ("moderate", "major", "structural"):
+        return 1
+    try:
+        return int(float(val_str))
+    except (ValueError, TypeError):
+        return default
+
+def safe_float(val, default=0.0):
+    if val is None:
+        return default
+    if isinstance(val, (int, float)):
+        return float(val)
+    val_str = str(val).strip().lower()
+    if val_str in ("none", "null", "undefined", "", "false", "no", "n/a"):
+        return default
+    try:
+        return float(val_str)
+    except (ValueError, TypeError):
+        return default
+
 def prepare_feature_dict(data):
     """
     Standardize and engineer features matching the trained pipeline schema.
@@ -97,16 +131,28 @@ def prepare_feature_dict(data):
     make = str(data.get("make", "Toyota")).strip()
     model = str(data.get("model", "Corolla")).strip()
     variant = str(data.get("variant", "GLi")).strip()
-    year = int(data.get("year", 2018))
+    year_val = data.get("year", 2018)
+    year = safe_int(year_val, 2018)
+    if year < 1980 or year > 2030:
+        year = 2018
     age = max(0, 2026 - year)
-    mileage_km = float(data.get("mileage_km", data.get("mileage", 50000)))
+    mileage_km = safe_float(data.get("mileage_km", data.get("mileage", 50000)), 50000.0)
     km_per_year = round(mileage_km / max(1, age), 1)
     registered_city = str(data.get("registered_city", data.get("city", "Lahore"))).strip()
-    engine_cc = float(data.get("engine_cc", data.get("engine_capacity_cc", 1300)))
+    engine_cc = safe_float(data.get("engine_cc", data.get("engine_capacity_cc", 1300)), 1300.0)
     transmission = str(data.get("transmission", "Automatic")).strip()
     fuel_type = str(data.get("fuel_type", "Petrol")).strip()
-    seals_intact = int(data.get("seals_intact", 1))
-    accidental = int(data.get("accidental", 0))
+    seals_intact = safe_int(data.get("seals_intact", 1), 1)
+
+    acc_val = data.get("accidental", data.get("accident_history", 0))
+    acc_str = str(acc_val).strip().lower()
+    if acc_str in ("none", "clean", "0", "false", "no", "", "null", "undefined", "n/a"):
+        accidental = 0
+    elif acc_str in ("minor",):
+        accidental = 0
+    else:
+        accidental = 1
+
     assembly = str(data.get("assembly", "Local")).strip()
     body_type = str(data.get("body_type", "Sedan")).strip()
 
@@ -584,10 +630,18 @@ def full_valuation():
             pred_lacs = 38.0
 
         # Structural & mechanical risk discounts
-        accidental = int(data.get("accident_history", data.get("accidental", 0)))
-        airbags = int(data.get("airbags_deployed", 0))
-        chassis = int(data.get("chassis_damage", 0))
-        radiator = int(data.get("radiator_support_damage", 0))
+        acc_val = data.get("accident_history", data.get("accidental", 0))
+        acc_str = str(acc_val).strip().lower()
+        if acc_str in ("none", "clean", "0", "false", "no", "", "null", "undefined", "n/a"):
+            accidental = 0
+        elif acc_str in ("minor",):
+            accidental = 0
+        else:
+            accidental = 1
+
+        airbags = safe_int(data.get("airbags_deployed", 0), 0)
+        chassis = safe_int(data.get("chassis_damage", 0), 0)
+        radiator = safe_int(data.get("radiator_support_damage", 0), 0)
 
         discount_factor = 1.0
         critical_warnings = []
@@ -634,9 +688,10 @@ def full_valuation():
         else:
             score_mileage = 60
 
-        score_mechanical = 92 if data.get("dealership_servicing") == "yes" else 84
+        score_mechanical = 92 if str(data.get("dealership_servicing", "yes")).lower() in ("yes", "true", "1") else 84
         score_interior = 90
-        score_history = 95 if data.get("owners_count", 1) == 1 else 82
+        owners_cnt = safe_int(data.get("owners_count", 1), 1)
+        score_history = 95 if owners_cnt <= 1 else 82
 
         score_overall = int(
             score_exterior * 0.25 +
@@ -674,17 +729,18 @@ def full_valuation():
             what_hurts.append(f"High annual mileage usage: {int(annual_km):,} km/year accelerates suspension and engine wear.")
 
         # Buyer / Seller Strategy
-        mode = str(data.get("mode", "buy")).lower()
-        asking_price = float(data.get("asking_price", 0) or 0)
+        mode = str(data.get("mode", "buy")).strip().lower()
+        asking_price = safe_float(data.get("asking_price", 0), 0.0)
         asking_pkr = int(asking_price) if asking_price > 100000 else int(asking_price * 100000)
 
         buyer_analysis = None
-        if asking_pkr > 0:
-            diff_pkr = asking_pkr - pred_pkr
+        if asking_pkr > 0 or "buy" in mode:
+            effective_asking = asking_pkr if asking_pkr > 0 else int(pred_pkr * 1.05)
+            diff_pkr = effective_asking - pred_pkr
             is_overpriced = diff_pkr > 0
-            diff_pct = round(abs(diff_pkr) / pred_pkr * 100.0, 1)
+            diff_pct = round(abs(diff_pkr) / max(1, pred_pkr) * 100.0, 1)
             buyer_analysis = {
-                "asking_price_formatted": f"Rs {asking_pkr:,}",
+                "asking_price_formatted": f"Rs {effective_asking:,}",
                 "fair_price_formatted": f"Rs {pred_pkr:,}",
                 "is_overpriced": is_overpriced,
                 "price_difference_formatted": f"Rs {abs(diff_pkr):,}",
