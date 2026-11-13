@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useValuationStore } from '../lib/store';
-import { InteractiveCarChassis } from './InteractiveCarChassis';
+import { CarBodyScanner } from './CarBodyScanner';
 import { ValuationResult } from './ValuationResult';
 import { ChevronRight, ChevronLeft, Sparkles, AlertCircle } from 'lucide-react';
 
@@ -312,7 +312,7 @@ export const ValuationWizard: React.FC = () => {
               </div>
 
               {/* Photorealistic Interactive Chassis */}
-              <InteractiveCarChassis />
+              <CarBodyScanner />
 
               <div className="flex justify-between items-center mt-12 pt-6 border-t border-white/10">
                 <button
