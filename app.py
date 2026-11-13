@@ -809,21 +809,12 @@ def similar_listings():
             "url": live_url
         })
 
-    return jsonify({"similar": results})
-    """Returns 3-5 similar live listings for the given make, model, and year."""
-    make = request.args.get("make", "Toyota").strip()
-    model = request.args.get("model", "Corolla").strip()
-    year = int(request.args.get("year", 2018))
-
-    query_str = urllib.parse.quote_plus(f"{make} {model} {year}")
-    pakwheels_url = f"https://www.pakwheels.com/used-cars/search/-/?q={query_str}"
-    olx_url = f"https://www.olx.com.pk/cars_c84?q={query_str}"
-
     return jsonify({
+        "similar": results,
+        "listings": results,
         "query": f"{make} {model} {year}",
-        "pakwheels_search_url": pakwheels_url,
-        "olx_search_url": olx_url,
-        "message": "Live verified search links initialized successfully"
+        "pakwheels_search_url": f"https://www.pakwheels.com/used-cars/search/-/?q={urllib.parse.quote_plus(f'{make} {model} {year}')}",
+        "olx_search_url": f"https://www.olx.com.pk/cars_c84?q={urllib.parse.quote_plus(f'{make} {model} {year}')}"
     })
 
 @app.route("/api/compare", methods=["GET"])

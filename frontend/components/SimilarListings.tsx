@@ -55,6 +55,9 @@ export const SimilarListings: React.FC = () => {
         >
           {similarListings.map((listing) => {
             const isPW = listing.source === 'PakWheels';
+            const imageUrl = listing.image_url && listing.image_url.startsWith('http')
+              ? `/api/proxy?url=${encodeURIComponent(listing.image_url)}`
+              : listing.image_url || '/placeholder-car.jpg';
 
             return (
               <motion.div
@@ -64,12 +67,15 @@ export const SimilarListings: React.FC = () => {
               >
                 {/* Thumbnail Image Container */}
                 <div className="relative h-44 w-full bg-neutral-950 overflow-hidden">
-                  <Image
-                    src={listing.image_url}
+                  <img
+                    src={imageUrl}
                     alt={listing.title}
-                    fill
-                    sizes="300px"
-                    className="object-cover transition-transform duration-500 hover:scale-105"
+                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                    loading="lazy"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).src =
+                        'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=600&auto=format&fit=crop';
+                    }}
                   />
 
                   {/* High-Contrast Source Badge Pill */}

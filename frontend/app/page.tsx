@@ -3,6 +3,8 @@
 import React from 'react';
 import { HeroSection } from '../components/HeroSection';
 import { ValuationWizard } from '../components/ValuationWizard';
+import { VehicleComparison } from '../components/VehicleComparison';
+import { LiveMarketplace } from '../components/LiveMarketplace';
 
 export default function Page() {
   return (
@@ -18,15 +20,21 @@ export default function Page() {
           </span>
         </div>
 
-        <nav className="flex items-center gap-6 text-xs text-neutral-400 font-medium">
+        <nav className="flex items-center gap-5 sm:gap-6 text-xs text-neutral-400 font-medium">
           <a href="#wizard-section" className="hover:text-white transition-colors">
             Valuation Engine
           </a>
           <a href="#audit-chassis" className="hover:text-white transition-colors">
             15-Panel Audit
           </a>
-          <span className="px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-white/10 text-neutral-300 border border-white/10">
-            v2.4 Production
+          <a href="#compare-section" className="hover:text-white transition-colors">
+            Compare Models
+          </a>
+          <a href="#live-marketplace" className="hover:text-white transition-colors">
+            Classifieds
+          </a>
+          <span className="hidden sm:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-mono bg-white/10 text-neutral-300 border border-white/10">
+            v3.0 Live
           </span>
         </nav>
       </header>
@@ -35,22 +43,24 @@ export default function Page() {
       <main className="flex-1">
         <HeroSection />
         <ValuationWizard />
+        <VehicleComparison />
+        <LiveMarketplace />
       </main>
 
       {/* Apple Minimalist Footer */}
       <footer className="border-t border-white/10 py-12 px-6 sm:px-12 bg-black text-xs text-neutral-500">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-4">
           <p>
-            Copyright © 2026 PakValuate Pro Inc. All rights reserved. Calibrated on 10,000+ PakWheels & OLX Pakistan listings.
+            Copyright © 2026 PakValuate Pro Inc. All rights reserved. Calibrated on 11,000+ PakWheels & OLX Pakistan listings.
           </p>
           <div className="flex gap-6">
             <span>SF Pro Display</span>
             <span>XGBoost ML</span>
             <span>TreeSHAP Powered</span>
+            <span>Verified Search Links</span>
           </div>
         </div>
       </footer>
     </div>
   );
 }
-
