@@ -27,6 +27,8 @@ export interface ValuationState {
   variant: string;
   year: number;
   mileage: number;
+  engine_cc: number;
+  fuel_type: string;
   transmission: string;
   city: string;
   carImageUrl: string | null;
@@ -57,6 +59,8 @@ export const useValuationStore = create<ValuationState>((set, get) => ({
   variant: 'Altis Grande 1.8 CVT',
   year: 2021,
   mileage: 42000,
+  engine_cc: 1800,
+  fuel_type: 'Petrol',
   transmission: 'Automatic',
   city: 'Lahore',
   carImageUrl: 'https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=85&w=1920&auto=format&fit=crop',
@@ -104,8 +108,11 @@ export const useValuationStore = create<ValuationState>((set, get) => ({
       const response = await predictPriceApi({
         make: state.make,
         model: state.model,
+        variant: state.variant,
         year: state.year,
         mileage: state.mileage,
+        engine_cc: state.engine_cc,
+        fuel_type: state.fuel_type,
         transmission: state.transmission,
         city: state.city,
         panels: state.panelConditions,

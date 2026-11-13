@@ -1,10 +1,9 @@
 'use client';
 
 import React, { useRef } from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { useValuationStore } from '../lib/store';
-import { ExternalLink, Navigation } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
 
 export const SimilarListings: React.FC = () => {
   const { similarListings, isLoadingSimilar } = useValuationStore();
@@ -12,8 +11,8 @@ export const SimilarListings: React.FC = () => {
 
   if (isLoadingSimilar) {
     return (
-      <div className="w-full p-8 rounded-3xl bg-neutral-900/40 backdrop-blur-2xl border border-white/10 flex items-center justify-center gap-3 text-neutral-400 text-sm">
-        <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+      <div className="w-full p-8 rounded-3xl bg-white border border-neutral-200 flex items-center justify-center gap-3 text-[#6e6e73] text-sm shadow-sm">
+        <div className="w-5 h-5 border-2 border-[#0071e3] border-t-transparent rounded-full animate-spin" />
         <span>Syncing live marketplace inventory from PakWheels & OLX...</span>
       </div>
     );
@@ -27,17 +26,17 @@ export const SimilarListings: React.FC = () => {
     <div className="w-full flex flex-col gap-4">
       <div className="flex justify-between items-end px-2">
         <div>
-          <span className="text-[10px] font-bold tracking-[0.2em] text-blue-400 uppercase">
+          <span className="text-[10px] font-bold tracking-[0.2em] text-[#0071e3] uppercase">
             Market Pulse
           </span>
-          <h3 className="text-2xl font-bold text-white tracking-appleHeader">
+          <h3 className="text-2xl font-bold text-[#1d1d1f] tracking-appleHeader">
             Live Comparable Listings
           </h3>
-          <p className="text-xs text-neutral-400">
-            Current active advertisements for market verification
+          <p className="text-xs text-[#6e6e73]">
+            Current active advertisements for real-time market verification
           </p>
         </div>
-        <span className="text-xs font-mono px-3 py-1 rounded-full bg-white/5 border border-white/10 text-neutral-300">
+        <span className="text-xs font-mono px-3 py-1 rounded-full bg-black/[0.04] border border-black/10 text-[#515154]">
           {similarListings.length} Active Market Listings
         </span>
       </div>
@@ -63,10 +62,10 @@ export const SimilarListings: React.FC = () => {
               <motion.div
                 key={listing.id}
                 whileHover={{ y: -4, transition: { duration: 0.2 } }}
-                className="flex-shrink-0 w-[300px] rounded-3xl bg-neutral-900/70 backdrop-blur-2xl border border-white/10 overflow-hidden shadow-[0_15px_35px_rgba(0,0,0,0.5)] flex flex-col justify-between"
+                className="flex-shrink-0 w-[300px] rounded-3xl bg-white border border-neutral-200/90 overflow-hidden shadow-[0_10px_30px_rgba(0,0,0,0.06)] flex flex-col justify-between"
               >
                 {/* Thumbnail Image Container */}
-                <div className="relative h-44 w-full bg-neutral-950 overflow-hidden">
+                <div className="relative h-44 w-full bg-neutral-100 overflow-hidden">
                   <img
                     src={imageUrl}
                     alt={listing.title}
@@ -81,12 +80,12 @@ export const SimilarListings: React.FC = () => {
                   {/* High-Contrast Source Badge Pill */}
                   <div className="absolute top-3.5 right-3.5 z-10">
                     {isPW ? (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-blue-600/90 backdrop-blur-md border border-blue-400/30 shadow-lg">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-blue-600/95 backdrop-blur-md shadow-md">
                         <span className="w-1.5 h-1.5 rounded-full bg-red-500" />
                         PakWheels
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-teal-600/90 backdrop-blur-md border border-teal-400/30 shadow-lg">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold text-white bg-teal-600/95 backdrop-blur-md shadow-md">
                         <span className="w-1.5 h-1.5 rounded-full bg-amber-400" />
                         OLX Pakistan
                       </span>
@@ -94,7 +93,7 @@ export const SimilarListings: React.FC = () => {
                   </div>
 
                   {/* City Badge */}
-                  <div className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-md text-[10px] font-mono text-neutral-300 bg-black/60 backdrop-blur-md border border-white/10">
+                  <div className="absolute bottom-3 left-3 px-2.5 py-0.5 rounded-md text-[10px] font-mono text-white bg-black/70 backdrop-blur-md">
                     {listing.city}
                   </div>
                 </div>
@@ -102,15 +101,15 @@ export const SimilarListings: React.FC = () => {
                 {/* Card Body */}
                 <div className="p-5 flex flex-col justify-between flex-1">
                   <div>
-                    <h4 className="text-sm font-bold text-white tracking-tight line-clamp-1">
+                    <h4 className="text-sm font-bold text-[#1d1d1f] tracking-tight line-clamp-1">
                       {listing.title}
                     </h4>
 
-                    <div className="text-xl font-extrabold font-mono text-white mt-1.5">
+                    <div className="text-xl font-extrabold font-mono text-[#1d1d1f] mt-1.5">
                       {listing.price_formatted}
                     </div>
 
-                    <div className="flex items-center gap-2 text-xs text-neutral-400 mt-2 font-medium">
+                    <div className="flex items-center gap-2 text-xs text-[#86868b] mt-2 font-medium">
                       <span>{listing.year}</span>
                       <span>•</span>
                       <span>{listing.mileage.toLocaleString()} km</span>
@@ -121,7 +120,7 @@ export const SimilarListings: React.FC = () => {
                     href={listing.link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="mt-4 flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-semibold tracking-wide border border-white/10 transition-colors"
+                    className="mt-4 flex items-center justify-center gap-1.5 w-full py-2.5 rounded-xl bg-black/[0.04] hover:bg-black/[0.08] text-[#1d1d1f] text-xs font-semibold tracking-wide border border-black/10 transition-colors"
                   >
                     <span>Inspect Listing</span>
                     <ExternalLink size={13} />
@@ -136,3 +135,4 @@ export const SimilarListings: React.FC = () => {
   );
 };
 
+export default SimilarListings;

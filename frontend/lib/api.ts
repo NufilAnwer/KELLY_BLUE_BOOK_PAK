@@ -21,8 +21,11 @@ export interface SimilarListing {
 export interface PredictionRequestPayload {
   make: string;
   model: string;
+  variant?: string;
   year: number;
   mileage: number;
+  engine_cc?: number;
+  fuel_type?: string;
   transmission: string;
   city: string;
   panels: Record<string, 'Genuine' | 'Touch-up' | 'Poteen' | 'Replaced'>;
@@ -110,11 +113,12 @@ export async function predictPriceApi(payload: PredictionRequestPayload): Promis
   const body = {
     make: payload.make,
     model: payload.model,
+    variant: payload.variant || 'Standard',
     year: payload.year,
     mileage_km: payload.mileage,
-    engine_cc: 1600,
+    engine_cc: payload.engine_cc || 1300,
     transmission: payload.transmission,
-    fuel_type: 'Petrol',
+    fuel_type: payload.fuel_type || 'Petrol',
     registered_city: payload.city,
     assembly: 'Local',
     body_type: 'Sedan',
@@ -185,6 +189,223 @@ export async function fetchSimilarListingsApi(
     city: it.city || 'Pakistan',
     image_url: it.image_url,
     source: it.source === 'OLX Pakistan' ? 'OLX' : 'PakWheels',
-    link: it.listing_url || it.link,
+    link: it.url || it.link || it.listing_url || '#',
   }));
+}
+
+export interface MarketComparable {
+  id: string;
+  source: 'PakWheels' | 'OLX Pakistan';
+  title: string;
+  make: string;
+  model: string;
+  variant: string;
+  year: number;
+  price_pkr: number;
+  price_formatted: string;
+  price_in_lacs: string;
+  mileage_km: number;
+  mileage_formatted: string;
+  registered_city: string;
+  image_url: string;
+  url: string;
+  link: string;
+}
+
+export interface MarketStatistics {
+  lowest_price_pkr: number;
+  lowest_price_formatted: string;
+  highest_price_pkr: number;
+  highest_price_formatted: string;
+  average_price_pkr: number;
+  average_price_formatted: string;
+  median_price_pkr: number;
+  median_price_formatted: string;
+  comparables_count: number;
+  pakwheels_count: number;
+  olx_count: number;
+}
+
+export interface UrlAnalysisResult {
+  success: boolean;
+  source: 'PakWheels' | 'OLX Pakistan';
+  url: string;
+  link?: string;
+  extracted_specs: {
+    title: string;
+    make: string;
+    model: string;
+    variant: string;
+    year: number;
+    mileage_km: number;
+    mileage_formatted: string;
+    registered_city: string;
+    engine_cc: number;
+    transmission: string;
+    fuel_type: string;
+    asking_price_pkr: number;
+    asking_price_formatted: string;
+    asking_price_lacs: string;
+    image_url: string;
+    condition: string;
+  };
+  ml_valuation: {
+    predicted_price_pkr: number;
+    predicted_price_formatted: string;
+    predicted_price_lacs: string;
+    price_difference_pkr: number;
+    price_difference_formatted: string;
+    difference_pct: number;
+    verdict: 'Overpriced' | 'Fair Price' | 'Underpriced';
+    verdict_badge: string;
+    verdict_desc: string;
+    confidence_score: number;
+    range_low_pkr: number;
+    range_high_pkr: number;
+    range_low_formatted: string;
+    range_high_formatted: string;
+  };
+  market_statistics: MarketStatistics;
+  comparables: {
+    pakwheels: MarketComparable[];
+    olx: MarketComparable[];
+  };
+}
+
+/**
+ * POST /api/listings/analyze-url
+ */
+export async function analyzeListingUrlApi(url: string): Promise<UrlAnalysisResult> {
+  const response = await fetch(`${BACKEND_URL}/api/listings/analyze-url`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url }),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Server responded with HTTP ${response.status}`);
+  }
+
+  return response.json();
+}
+
+/**
+ * POST /api/listings/market-intelligence
+ */
+export async function searchMarketIntelligenceApi(payload: {
+  query?: string;
+  make?: string;
+  model?: string;
+  variant?: string;
+  year?: number;
+  city?: string;
+}): Promise<UrlAnalysisResult> {
+  const response = await fetch(`${BACKEND_URL}/api/listings/market-intelligence`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Server responded with HTTP ${response.status}`);
+  }
+
+  return response.json();
+}
+
+export interface ValuationReportResponse {
+  certificate_id: string;
+  timestamp: string;
+  vehicle: {
+    year: number;
+    make: string;
+    model: string;
+    variant: string;
+    mileage_formatted: string;
+    registered_city: string;
+    transmission: string;
+    fuel_type: string;
+    engine_cc: number;
+  };
+  valuation: {
+    fair_market_value_lacs: string;
+    fair_market_value_formatted: string;
+    range_min_formatted: string;
+    range_max_formatted: string;
+    confidence_score: number;
+    private_sale_range: string;
+    dealer_trade_range: string;
+    fast_sale_price: string;
+  };
+  scores: {
+    overall: number;
+    exterior: number;
+    mechanical: number;
+    interior: number;
+    history: number;
+    mileage: number;
+    structural: number;
+  };
+  explainable_ai: {
+    base_market_value: string;
+    contributions: Array<{
+      name: string;
+      impact_lacs: number;
+      impact_pkr: number;
+      impact_text: string;
+      is_positive: boolean;
+    }>;
+    what_helps: string[];
+    what_hurts: string[];
+  };
+  critical_warnings: string[];
+  buyer_analysis: {
+    asking_price_formatted: string;
+    fair_price_formatted: string;
+    is_overpriced: boolean;
+    price_difference_formatted: string;
+    difference_pct: number;
+    target_offer: string;
+    max_offer: string;
+    recommendation: string;
+    negotiation_points?: string[];
+  } | null;
+  market_trend?: Array<{
+    month: string;
+    price_pkr: number;
+    formatted: string;
+  }>;
+  market_comparables?: Array<{
+    title: string;
+    price: number;
+    price_formatted: string;
+    price_in_lacs: string;
+    year: number;
+    mileage_formatted: string;
+    registered_city: string;
+    similarity_score: number;
+    source: string;
+    image_url: string;
+    url: string;
+  }>;
+}
+
+/**
+ * POST /api/valuation - 10-Step Wizard Comprehensive Valuation & Certified Report
+ */
+export async function calculateFullValuationApi(payload: any): Promise<ValuationReportResponse> {
+  const response = await fetch(`${BACKEND_URL}/api/valuation`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({}));
+    throw new Error(errorBody.error || `Server responded with HTTP ${response.status}`);
+  }
+
+  return response.json();
 }
