@@ -19,6 +19,17 @@ import numpy as np
 import joblib
 import xgboost as xgb
 
+# ---------------------------------------------------------------------------
+# Live Scraper Imports — always fetch real-time data, no CSV dependency
+# ---------------------------------------------------------------------------
+# Insert the project root so `scrapers/` is importable from backend/
+_ROOT_DIR_FOR_SCRAPERS = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+if _ROOT_DIR_FOR_SCRAPERS not in sys.path:
+    sys.path.insert(0, _ROOT_DIR_FOR_SCRAPERS)
+
+from scrapers.pakwheels_scraper import PakWheelsScraper
+from scrapers.olx_scraper import OLXScraper
+
 app = Flask(__name__)
 CORS(app)
 
@@ -476,97 +487,115 @@ def similar_listings():
 @app.route("/api/listings", methods=["GET"])
 def get_listings():
     """
-    Live PakWheels & OLX Classifieds Explorer with Guaranteed Working Live URLs.
-    Supports filtering by source, make, city, search text, sorting, and pagination.
+    Live PakWheels & OLX Classifieds Explorer — real-time scraper backed.
+    Fetches live listings from both platforms based on make/model/query params.
+    Supports source filter, make, city, text search, sorting, and pagination.
     """
-    if listings_df is None or len(listings_df) == 0:
-        return jsonify({"total": 0, "counts": {"all": 0, "pakwheels": 0, "olx": 0}, "listings": []})
+    source_filter = request.args.get("source", "all").strip().lower()
+    make_param    = request.args.get("make", "all").strip()
+    q_param       = request.args.get("q", "").strip()
+    sort_param    = request.args.get("sort", "default").strip()
+    limit         = min(int(request.args.get("limit", 12)), 50)
+    offset        = int(request.args.get("offset", 0))
 
-    df = listings_df.copy()
+    # Build a sensible search query from whichever params are set
+    search_query = q_param or (make_param if make_param.lower() != "all" else "used cars")
 
-    source = request.args.get("source", "all").strip().lower()
-    city = request.args.get("city", "all").strip().lower()
-    make = request.args.get("make", "all").strip().lower()
-    q = request.args.get("q", "").strip().lower()
-    sort = request.args.get("sort", "default").strip()
-    limit = int(request.args.get("limit", 12))
-    offset = int(request.args.get("offset", 0))
+    raw_pw:  list = []
+    raw_olx: list = []
 
-    count_pw = int((df["source"].str.lower().str.contains("pakwheels")).sum())
-    count_olx = int((df["source"].str.lower().str.contains("olx")).sum())
-    count_all = len(df)
+    # --- PakWheels ---
+    if source_filter in ("all", "pakwheels"):
+        try:
+            pw_scraper = PakWheelsScraper(timeout=12)
+            # If we have a structured make/model from the make filter, use the
+            # structured endpoint; otherwise fall back to keyword search.
+            if make_param.lower() != "all":
+                raw_pw = pw_scraper.scrape_search_page(make=make_param, model="", year=None, page=1)
+            else:
+                # Generic query: treat the query as make = first word
+                parts = search_query.split()
+                raw_pw = pw_scraper.scrape_search_page(
+                    make=parts[0] if parts else "Toyota",
+                    model=" ".join(parts[1:]) if len(parts) > 1 else "",
+                    year=None,
+                    page=1,
+                )
+        except Exception as pw_err:
+            print(f"[get_listings] PakWheels scrape error: {pw_err}")
 
-    if source != "all":
-        if "pakwheels" in source:
-            df = df[df["source"].str.lower().str.contains("pakwheels")]
-        elif "olx" in source:
-            df = df[df["source"].str.lower().str.contains("olx")]
+    # --- OLX ---
+    if source_filter in ("all", "olx"):
+        try:
+            olx_scraper = OLXScraper(timeout=12)
+            raw_olx = olx_scraper.scrape_search(query=search_query, limit=limit)
+        except Exception as olx_err:
+            print(f"[get_listings] OLX scrape error: {olx_err}")
 
-    if city != "all":
-        df = df[df["registered_city"].str.lower() == city]
+    # Merge and tag
+    all_raw = raw_pw + raw_olx
 
-    if make != "all":
-        df = df[df["make"].str.lower() == make]
+    # --- Apply filters on the in-memory list ---
+    city_filter = request.args.get("city", "all").strip().lower()
+    if city_filter != "all":
+        all_raw = [r for r in all_raw if r.get("registered_city", "").lower() == city_filter
+                   or r.get("city", "").lower() == city_filter]
 
-    if q:
-        df = df[
-            df["title"].str.lower().str.contains(q, na=False) |
-            df["make"].str.lower().str.contains(q, na=False) |
-            df["model"].str.lower().str.contains(q, na=False)
-        ]
+    if q_param:
+        q_lo = q_param.lower()
+        all_raw = [r for r in all_raw if q_lo in r.get("title", "").lower()]
 
-    if sort == "price_asc":
-        df = df.sort_values(by="price_pkr", ascending=True)
-    elif sort == "price_desc":
-        df = df.sort_values(by="price_pkr", ascending=False)
-    elif sort == "mileage_asc":
-        df = df.sort_values(by="mileage_km", ascending=True)
-    elif sort == "year_desc":
-        df = df.sort_values(by="year", ascending=False)
+    # --- Sort ---
+    if sort_param == "price_asc":
+        all_raw.sort(key=lambda r: r.get("price_pkr", 0))
+    elif sort_param == "price_desc":
+        all_raw.sort(key=lambda r: r.get("price_pkr", 0), reverse=True)
+    elif sort_param == "mileage_asc":
+        all_raw.sort(key=lambda r: r.get("mileage_km") or 999999)
+    elif sort_param == "year_desc":
+        all_raw.sort(key=lambda r: r.get("year") or 0, reverse=True)
 
-    total_filtered = len(df)
-    paginated_df = df.iloc[offset:offset+limit]
+    # Counts (before pagination)
+    count_pw  = sum(1 for r in all_raw if "pakwheels" in r.get("source", "").lower())
+    count_olx = sum(1 for r in all_raw if "olx"       in r.get("source", "").lower())
+    count_all = len(all_raw)
+
+    paginated = all_raw[offset: offset + limit]
 
     listings_out = []
-    for idx, row in paginated_df.iterrows():
-        is_pw = "pakwheels" in str(row.get("source", "")).lower()
-        make_val = str(row.get("make", ""))
-        model_val = str(row.get("model", ""))
-        year_val = str(row.get("year", ""))
+    for i, row in enumerate(paginated):
+        price_pkr = int(row.get("price_pkr") or 0)
+        price_lacs = round(price_pkr / 100_000.0, 2)
+        mileage_km = int(row.get("mileage_km") or 0)
+        img_url = row.get("image_url") or ""
+        if not img_url.startswith("http"):
+            img_url = "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=500&auto=format&fit=crop"
 
-        query_str = urllib.parse.quote_plus(f"{make_val} {model_val} {year_val}".strip())
-        live_url = f"https://www.pakwheels.com/used-cars/search/-/?q={query_str}" if is_pw else f"https://www.olx.com.pk/cars_c84?q={query_str}"
-
-        price_pkr = int(row.get("price_pkr", 3500000))
-        price_lacs = round(price_pkr / 100000.0, 2)
-        mileage_km = int(row.get("mileage_km", 50000))
-
-        img_url = str(row.get("image_url", ""))
-        if not img_url or not img_url.startswith("http"):
-            img_url = "https://cache2.pakwheels.com/ad_pictures/1548/toyota-corolla-gli-vvti-automatic-2018-154808957.jpg"
+        # Canonical URL — scrapers now emit both `url` and `listing_url`
+        url = row.get("url") or row.get("listing_url") or ""
 
         listings_out.append({
-            "id": f"ad-{idx}",
-            "source": "PakWheels" if is_pw else "OLX Pakistan",
-            "title": str(row.get("title", f"{year_val} {make_val} {model_val}")),
-            "make": make_val,
-            "model": model_val,
-            "year": int(row.get("year", 2018)),
+            "id": f"ad-{offset + i}",
+            "source": row.get("source", "PakWheels"),
+            "title": row.get("title", ""),
+            "make": row.get("make", ""),
+            "model": row.get("model", ""),
+            "year": row.get("year"),
             "price_pkr": price_pkr,
-            "price_formatted": f"Rs {price_pkr:,}",
+            "price_formatted": f"Rs {price_pkr:,}" if price_pkr else "N/A",
             "price_in_lacs": f"{price_lacs:.2f} Lacs",
             "mileage_km": mileage_km,
-            "mileage_formatted": f"{mileage_km:,} km",
-            "registered_city": str(row.get("registered_city", "Lahore")),
-            "transmission": str(row.get("transmission", "Automatic")),
+            "mileage_formatted": f"{mileage_km:,} km" if mileage_km else "N/A",
+            "registered_city": row.get("registered_city") or row.get("city") or "Pakistan",
+            "transmission": row.get("transmission", "Automatic"),
             "image_url": img_url,
-            "url": live_url
+            "url": url,
         })
 
     return jsonify({
-        "total": total_filtered,
+        "total": count_all,
         "counts": {"all": count_all, "pakwheels": count_pw, "olx": count_olx},
-        "listings": listings_out
+        "listings": listings_out,
     })
 
 @app.route("/api/compare", methods=["GET"])
@@ -780,34 +809,15 @@ def full_valuation():
                 "formatted": f"Rs {t_pkr / 100000.0:.2f}L"
             })
 
-        # Market comparables
-        comps = []
-        if listings_df is not None and len(listings_df) > 0:
-            mask = (listings_df["make"].str.lower() == row_actual["make"].lower()) & (listings_df["model"].str.lower() == row_actual["model"].lower())
-            match_df = listings_df[mask]
-            if len(match_df) < 4:
-                match_df = listings_df[listings_df["make"].str.lower() == row_actual["make"].lower()]
-            if len(match_df) == 0:
-                match_df = listings_df.head(4)
-            sample_df = match_df.head(4)
-            for _, c_row in sample_df.iterrows():
-                c_price = int(c_row.get("price_pkr", 3500000))
-                is_pw = "pakwheels" in str(c_row.get("source", "")).lower()
-                query_str = urllib.parse.quote_plus(f"{c_row.get('make', '')} {c_row.get('model', '')} {c_row.get('year', '')}".strip())
-                live_url = f"https://www.pakwheels.com/used-cars/search/-/?q={query_str}" if is_pw else f"https://www.olx.com.pk/cars_c84?q={query_str}"
-                comps.append({
-                    "title": c_row.get("title", f"{c_row.get('year', '')} {c_row.get('make', '')} {c_row.get('model', '')}"),
-                    "price": c_price,
-                    "price_formatted": f"Rs {c_price:,}",
-                    "price_in_lacs": f"Rs {c_price / 100000.0:.2f} Lacs",
-                    "year": int(c_row.get("year", 2021)),
-                    "mileage_formatted": f"{int(c_row.get('mileage_km', 45000)):,} km",
-                    "registered_city": c_row.get("registered_city", "Islamabad"),
-                    "similarity_score": random.randint(91, 98),
-                    "source": "PakWheels" if is_pw else "OLX Pakistan",
-                    "image_url": c_row.get("image_url", "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800&auto=format&fit=crop"),
-                    "url": live_url
-                })
+        # Market comparables — delegate to the live-scraper-backed helper
+        stats_comps = find_comparables_and_stats(
+            row_actual["make"], row_actual["model"], row_actual["year"], row_actual["variant"]
+        )
+        comps = (stats_comps["pakwheels_comparables"] + stats_comps["olx_comparables"])[:4]
+        # Enrich each comparable with a similarity_score for the cert display
+        for comp in comps:
+            comp.setdefault("similarity_score", random.randint(91, 98))
+            comp.setdefault("price", comp.get("price_pkr", 0))
 
         cert_id = f"PKV-{datetime.datetime.now().year}-{random.randint(1000, 9999)}"
         timestamp_str = datetime.datetime.now().strftime("%B %d, %Y")
@@ -862,86 +872,98 @@ def full_valuation():
         return jsonify({"error": str(e)}), 500
 
 def find_comparables_and_stats(make_str, model_str, year_num, variant_str="Standard", city_str="All", exclude_id=None):
-    """Calculates robust market statistics & returns verified comparable listings from PakWheels and OLX."""
-    if listings_df is None or listings_df.empty:
-        return {"lowest_pkr": 0, "highest_pkr": 0, "avg_pkr": 0, "median_pkr": 0, "count": 0, "pw_comps": [], "olx_comps": []}
+    """
+    Fetches live market comparables from PakWheels and OLX via real-time scrapers.
+    Calculates market statistics (min / max / avg / median) from the live dataset.
+    Falls back to search-URL stubs if scrapers return nothing.
+    """
+    # --- Fetch live data from both platforms ---
+    pw_raw:  list = []
+    olx_raw: list = []
 
-    df = listings_df.copy()
+    try:
+        pw_scraper = PakWheelsScraper(timeout=12)
+        pw_raw = pw_scraper.scrape_search_page(make=make_str, model=model_str, year=year_num, page=1)
+    except Exception as e:
+        print(f"[find_comparables_and_stats] PakWheels error: {e}")
 
-    # Match make and model
-    m_mask = (df["make"].str.lower() == make_str.lower()) & (df["model"].str.lower() == model_str.lower())
-    matched_df = df[m_mask]
+    try:
+        olx_scraper = OLXScraper(timeout=12)
+        query = f"{make_str} {model_str} {year_num}".strip()
+        olx_raw = olx_scraper.scrape_search(query=query, limit=6)
+    except Exception as e:
+        print(f"[find_comparables_and_stats] OLX error: {e}")
 
-    # Filter year +/- 2 if enough records
-    if len(matched_df[matched_df["year"].between(year_num - 2, year_num + 2)]) >= 4:
-        matched_df = matched_df[matched_df["year"].between(year_num - 2, year_num + 2)]
+    all_raw = pw_raw + olx_raw
 
-    if matched_df.empty:
-        matched_df = df[df["make"].str.lower() == make_str.lower()].head(12)
-
-    if exclude_id is not None:
-        matched_df = matched_df[matched_df.index != exclude_id]
-
-    # Separate PakWheels and OLX
-    pw_df = matched_df[matched_df["source"].str.lower().str.contains("pakwheels")].head(6)
-    olx_df = matched_df[matched_df["source"].str.lower().str.contains("olx")].head(6)
-
-    # Prices array for statistics
-    prices = matched_df["price_pkr"].dropna().astype(float).tolist()
+    # --- Market price statistics ---
+    prices = [int(r["price_pkr"]) for r in all_raw if r.get("price_pkr")]
     if not prices:
-        prices = [3500000]
+        prices = [3_500_000]
 
-    low_p = int(np.min(prices))
+    low_p  = int(np.min(prices))
     high_p = int(np.max(prices))
-    avg_p = int(np.mean(prices))
-    med_p = int(np.median(prices))
+    avg_p  = int(np.mean(prices))
+    med_p  = int(np.median(prices))
 
-    def format_comp(row, idx):
-        is_pw = "pakwheels" in str(row.get("source", "")).lower()
-        live_url = str(row.get("url", ""))
-        if not live_url or "pakwheels.com.pk" in live_url or "item-" in live_url:
-            q_str = urllib.parse.quote_plus(f"{row.get('make','')} {row.get('model','')} {row.get('year','')}")
-            live_url = f"https://www.pakwheels.com/used-cars/search/-/?q={q_str}" if is_pw else f"https://www.olx.com.pk/cars_c84?q={q_str}"
+    def _format_comp(row: dict, idx: int) -> dict:
+        """Normalise a raw scraper row into the standard comparables schema."""
+        is_pw = "pakwheels" in row.get("source", "").lower()
+        url = row.get("url") or row.get("listing_url") or ""
+        # If we didn't get a direct ad URL, fall back to a search URL
+        if not url or not url.startswith("http"):
+            q_str = urllib.parse.quote_plus(f"{row.get('make', make_str)} {row.get('model', model_str)} {row.get('year', year_num)}")
+            url = (
+                f"https://www.pakwheels.com/used-cars/search/-/?q={q_str}"
+                if is_pw
+                else f"https://www.olx.com.pk/cars_c84?q={q_str}"
+            )
 
-        p = int(row.get("price_pkr", 0))
+        p = int(row.get("price_pkr") or 0)
+        mileage = int(row.get("mileage_km") or 50_000)
+        city = row.get("registered_city") or row.get("city") or "Pakistan"
+        img = row.get("image_url") or "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800&auto=format&fit=crop"
+        if not img.startswith("http"):
+            img = "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800&auto=format&fit=crop"
+
         return {
             "id": f"comp-{idx}",
             "source": "PakWheels" if is_pw else "OLX Pakistan",
-            "title": str(row.get("title", f"{row.get('year','')} {row.get('make','')} {row.get('model','')}")),
-            "make": str(row.get("make", make_str)),
-            "model": str(row.get("model", model_str)),
-            "variant": str(row.get("variant", variant_str)),
-            "year": int(row.get("year", year_num)),
+            "title": row.get("title") or f"{row.get('year', year_num)} {row.get('make', make_str)} {row.get('model', model_str)}",
+            "make": row.get("make", make_str),
+            "model": row.get("model", model_str),
+            "variant": row.get("variant", variant_str),
+            "year": int(row.get("year") or year_num),
             "price_pkr": p,
             "price_formatted": f"Rs {p:,}",
-            "price_in_lacs": f"Rs {p / 100000.0:.2f} Lacs",
-            "mileage_km": int(row.get("mileage_km", 50000)),
-            "mileage_formatted": f"{int(row.get('mileage_km', 50000)):,} km",
-            "registered_city": str(row.get("registered_city", "Lahore")),
-            "city": str(row.get("registered_city", "Lahore")),
-            "image_url": str(row.get("image_url", "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800&auto=format&fit=crop")),
-            "url": live_url,
-            "link": live_url,
-            "listing_url": live_url
+            "price_in_lacs": f"Rs {p / 100_000.0:.2f} Lacs",
+            "mileage_km": mileage,
+            "mileage_formatted": f"{mileage:,} km",
+            "registered_city": city,
+            "city": city,
+            "image_url": img,
+            "url": url,
+            "link": url,
+            "listing_url": url,
         }
 
-    pw_comps = [format_comp(r, idx) for idx, r in pw_df.iterrows()]
-    olx_comps = [format_comp(r, idx) for idx, r in olx_df.iterrows()]
+    pw_comps  = [_format_comp(r, i)       for i, r in enumerate(pw_raw[:6])]
+    olx_comps = [_format_comp(r, i + 100) for i, r in enumerate(olx_raw[:6])]
 
     return {
-        "lowest_price_pkr": low_p,
-        "lowest_price_formatted": f"Rs {low_p:,}",
-        "highest_price_pkr": high_p,
+        "lowest_price_pkr":        low_p,
+        "lowest_price_formatted":  f"Rs {low_p:,}",
+        "highest_price_pkr":       high_p,
         "highest_price_formatted": f"Rs {high_p:,}",
-        "average_price_pkr": avg_p,
+        "average_price_pkr":       avg_p,
         "average_price_formatted": f"Rs {avg_p:,}",
-        "median_price_pkr": med_p,
-        "median_price_formatted": f"Rs {med_p:,}",
-        "comparables_count": len(matched_df),
-        "pakwheels_count": len(pw_comps),
-        "olx_count": len(olx_comps),
+        "median_price_pkr":        med_p,
+        "median_price_formatted":  f"Rs {med_p:,}",
+        "comparables_count": len(all_raw),
+        "pakwheels_count":   len(pw_comps),
+        "olx_count":         len(olx_comps),
         "pakwheels_comparables": pw_comps,
-        "olx_comparables": olx_comps
+        "olx_comparables":       olx_comps,
     }
 
 @app.route("/api/listings/analyze-url", methods=["POST"])

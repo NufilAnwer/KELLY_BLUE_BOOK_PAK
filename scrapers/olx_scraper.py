@@ -59,7 +59,9 @@ class OLXScraper:
                 title_elem = card.select_one("span[data-aut-id='itemTitle']") or card.select_one("h2") or card.select_one("a")
                 link_elem = card.select_one("a[href]")
                 price_elem = card.select_one("span[data-aut-id='itemPrice']") or card.select_one(".price")
-                img_elem = card.select_one("img[src]")
+                # Select the widest img candidate — do NOT restrict to [src] so
+                # that lazy-loaded elements (which omit src) are also captured.
+                img_elem = card.select_one("img")
 
                 if not title_elem or not price_elem:
                     continue
@@ -72,7 +74,20 @@ class OLXScraper:
                 digits = re.sub(r"[^\d]", "", price_raw)
                 price_pkr = int(digits) if digits else 0
 
-                img_url = img_elem.get("src") or "" if img_elem else ""
+                # Bypass lazy-loading: prefer data-original / data-src / srcset
+                # before falling back to src (which is often a 1×1 placeholder).
+                img_url = ""
+                if img_elem:
+                    # srcset: take the first (smallest-listed) URL as the thumbnail
+                    srcset = img_elem.get("srcset", "")
+                    if srcset:
+                        img_url = srcset.split(",")[0].strip().split(" ")[0]
+                    img_url = (
+                        img_elem.get("data-original")
+                        or img_elem.get("data-src")
+                        or img_url
+                        or img_elem.get("src", "")
+                    )
 
                 # Extract subtitle details (e.g. "2018 - 65,000 km")
                 sub_elem = card.select_one("span[data-aut-id='itemDetails']") or card.select_one(".sub-title")
@@ -93,8 +108,11 @@ class OLXScraper:
                     "transmission": "Automatic" if "auto" in title.lower() else "Manual",
                     "fuel_type": "Hybrid" if "hybrid" in title.lower() else "Petrol",
                     "city": "Pakistan",
+                    "registered_city": "Pakistan",
                     "image_url": img_url or "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&q=80",
+                    # Both keys so the backend and TS interfaces always find the URL
                     "listing_url": listing_url,
+                    "url": listing_url,
                     "source": "OLX Pakistan",
                     "source_badge": "OLX"
                 })
