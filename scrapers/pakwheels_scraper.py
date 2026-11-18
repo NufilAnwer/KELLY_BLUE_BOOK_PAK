@@ -94,11 +94,19 @@ class PakWheelsScraper:
                 price_text = price_elem.get_text(strip=True) if price_elem else "0"
                 price_pkr = self._parse_pkr(price_text)
 
-                # Thumbnail image
+                # Thumbnail image — bypass lazy-loading
+                # Priority: data-original > data-src > srcset first URL > src
                 img_elem = card.select_one("img.lazy-car-slider") or card.select_one("img")
                 img_url = ""
                 if img_elem:
-                    img_url = img_elem.get("data-original") or img_elem.get("src") or ""
+                    srcset = img_elem.get("srcset", "")
+                    srcset_first = srcset.split(",")[0].strip().split(" ")[0] if srcset else ""
+                    img_url = (
+                        img_elem.get("data-original")
+                        or img_elem.get("data-src")
+                        or srcset_first
+                        or img_elem.get("src", "")
+                    )
 
                 # Specs details (Year, Mileage, Fuel, Engine, Transmission, City)
                 info_items = [li.get_text(strip=True) for li in card.select("ul.search-vehicle-info li")]
@@ -132,8 +140,11 @@ class PakWheelsScraper:
                     "transmission": transmission_val,
                     "fuel_type": fuel_val,
                     "city": city,
+                    "registered_city": city,
                     "image_url": img_url or "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&q=80",
+                    # Both keys so the backend and TS interfaces always find the URL
                     "listing_url": link,
+                    "url": link,
                     "source": "PakWheels",
                     "source_badge": "PW"
                 })

@@ -219,6 +219,37 @@ export const LiveMarketplace: React.FC = () => {
 
         {/* Listings Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+          {/* Empty-state: shown when scraper returns 0 listings and we're not loading */}
+          {!loading && listings.length === 0 && (
+            <div className="col-span-full flex flex-col items-center justify-center py-20 text-center">
+              <div className="w-16 h-16 rounded-full bg-neutral-100 flex items-center justify-center mb-4">
+                <Search size={28} className="text-neutral-400" />
+              </div>
+              <p className="text-[#1d1d1f] font-semibold text-sm">No listings found</p>
+              <p className="text-[#86868b] text-xs mt-1 max-w-xs">
+                Try adjusting your filters or search query. Live market data is fetched in real-time
+                and results depend on current marketplace availability.
+              </p>
+            </div>
+          )}
+
+          {/* Loading skeleton placeholders */}
+          {loading && listings.length === 0 &&
+            Array.from({ length: 8 }).map((_, i) => (
+              <div
+                key={`skeleton-${i}`}
+                className="rounded-2xl bg-white border border-neutral-200/90 overflow-hidden shadow-[0_8px_25px_rgba(0,0,0,0.06)] animate-pulse"
+              >
+                <div className="h-40 w-full bg-neutral-100" />
+                <div className="p-4 space-y-2">
+                  <div className="h-3 bg-neutral-100 rounded w-3/4" />
+                  <div className="h-5 bg-neutral-100 rounded w-1/2" />
+                  <div className="h-3 bg-neutral-100 rounded w-2/3" />
+                  <div className="h-8 bg-neutral-100 rounded-xl mt-3" />
+                </div>
+              </div>
+            ))}
+
           {listings.map((item) => {
             const isPW = item.source === 'PakWheels';
             const proxiedImg = item.image_url?.startsWith('http')
