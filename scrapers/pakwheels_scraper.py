@@ -21,7 +21,6 @@ USER_AGENTS = [
 DEFAULT_HEADERS = {
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
     "Accept-Language": "en-US,en;q=0.9",
-    "Accept-Encoding": "gzip, deflate, br",
     "Connection": "keep-alive",
     "Upgrade-Insecure-Requests": "1",
     "Sec-Fetch-Dest": "document",
@@ -34,7 +33,7 @@ class PakWheelsScraper:
     BASE_URL = "https://www.pakwheels.com"
     SEARCH_URL = "https://www.pakwheels.com/used-cars/search/-/"
 
-    def __init__(self, timeout: int = 10, polite_delay: tuple = (1.5, 3.0)):
+    def __init__(self, timeout: int = 15, polite_delay: tuple = (2.0, 4.0)):
         self.session = requests.Session()
         self.timeout = timeout
         self.polite_delay = polite_delay
@@ -48,17 +47,10 @@ class PakWheelsScraper:
         delay = random.uniform(*self.polite_delay)
         time.sleep(delay)
 
-    def scrape_search_page(self, make: str, model: str, year: Optional[int] = None, page: int = 1) -> List[Dict]:
-        """Scrapes search results for given Make/Model/Year."""
-        # Clean inputs
-        clean_make = make.lower().replace(" ", "-")
-        clean_model = model.lower().replace(" ", "-")
-        
-        path_slug = f"mk_{clean_make}/md_{clean_model}/"
-        if year:
-            path_slug += f"yr_{year}_{year}/"
-            
-        url = f"{self.SEARCH_URL}{path_slug}?page={page}"
+    def scrape_search_page(self, query: str, page: int = 1) -> List[Dict]:
+        """Scrapes search results using a generic query parameter to avoid 404s."""
+        q_encoded = urllib.parse.quote_plus(query)
+        url = f"{self.SEARCH_URL}?q={q_encoded}&page={page}"
         
         try:
             resp = self.session.get(url, headers=self._get_headers(), timeout=self.timeout)
@@ -81,7 +73,6 @@ class PakWheelsScraper:
         
         for card in cards:
             try:
-                # Title & URL
                 title_elem = card.select_one("a.car-name") or card.select_one("a.classified-title")
                 if not title_elem:
                     continue
@@ -89,13 +80,10 @@ class PakWheelsScraper:
                 href = title_elem.get("href", "")
                 link = f"{self.BASE_URL}{href}" if href.startswith("/") else href
 
-                # Price
                 price_elem = card.select_one(".price-details") or card.select_one(".search-heading .price")
                 price_text = price_elem.get_text(strip=True) if price_elem else "0"
                 price_pkr = self._parse_pkr(price_text)
 
-                # Thumbnail image — bypass lazy-loading
-                # Priority: data-original > data-src > srcset first URL > src
                 img_elem = card.select_one("img.lazy-car-slider") or card.select_one("img")
                 img_url = ""
                 if img_elem:
@@ -108,12 +96,12 @@ class PakWheelsScraper:
                         or img_elem.get("src", "")
                     )
 
-                # Specs details (Year, Mileage, Fuel, Engine, Transmission, City)
-                info_items = [li.get_text(strip=True) for li in card.select("ul.search-vehicle-info li")]
-                
-                # City location
-                city_elem = card.select_one("ul.search-vehicle-info-2 li")
+               # City location (first ul)
+                city_elem = card.select_one("ul.search-vehicle-info li")
                 city = city_elem.get_text(strip=True) if city_elem else "Pakistan"
+
+                # Specs details: Year, Mileage, Fuel, Engine, Transmission (second ul)
+                info_items = [li.get_text(strip=True) for li in card.select("ul.search-vehicle-info-2 li")]
 
                 year_val = None
                 mileage_val = None
@@ -142,20 +130,18 @@ class PakWheelsScraper:
                     "city": city,
                     "registered_city": city,
                     "image_url": img_url or "https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=800&q=80",
-                    # Both keys so the backend and TS interfaces always find the URL
                     "listing_url": link,
                     "url": link,
                     "source": "PakWheels",
                     "source_badge": "PW"
                 })
-            except Exception as item_err:
+            except Exception:
                 continue
 
         return listings
 
     def _parse_pkr(self, text: str) -> int:
         clean = text.replace("PKR", "").replace("Rs", "").replace(",", "").strip()
-        # Check for Lacs / Crores
         if "crore" in clean.lower():
             match = re.search(r"([\d\.]+)", clean)
             if match:
@@ -166,4 +152,3 @@ class PakWheelsScraper:
                 return int(float(match.group(1)) * 100000)
         digits = re.sub(r"[^\d]", "", clean)
         return int(digits) if digits else 0
-

@@ -498,29 +498,21 @@ def get_listings():
     limit         = min(int(request.args.get("limit", 12)), 50)
     offset        = int(request.args.get("offset", 0))
 
-    # Build a sensible search query from whichever params are set
-    search_query = q_param or (make_param if make_param.lower() != "all" else "used cars")
+    
+    city_filter = request.args.get("city", "all").strip().lower()
+    base_q = q_param or (make_param if make_param.lower() != "all" else "used cars")
+    search_query = f"{base_q} {city_filter}".strip() if city_filter != "all" else base_q
+
 
     raw_pw:  list = []
     raw_olx: list = []
 
-    # --- PakWheels ---
+   # --- PakWheels ---
     if source_filter in ("all", "pakwheels"):
         try:
-            pw_scraper = PakWheelsScraper(timeout=12)
-            # If we have a structured make/model from the make filter, use the
-            # structured endpoint; otherwise fall back to keyword search.
-            if make_param.lower() != "all":
-                raw_pw = pw_scraper.scrape_search_page(make=make_param, model="", year=None, page=1)
-            else:
-                # Generic query: treat the query as make = first word
-                parts = search_query.split()
-                raw_pw = pw_scraper.scrape_search_page(
-                    make=parts[0] if parts else "Toyota",
-                    model=" ".join(parts[1:]) if len(parts) > 1 else "",
-                    year=None,
-                    page=1,
-                )
+            pw_scraper = PakWheelsScraper(timeout=15)
+            # Pass the generic query string to avoid 404s
+            raw_pw = pw_scraper.scrape_search_page(query=search_query, page=1)
         except Exception as pw_err:
             print(f"[get_listings] PakWheels scrape error: {pw_err}")
 
@@ -881,9 +873,11 @@ def find_comparables_and_stats(make_str, model_str, year_num, variant_str="Stand
     pw_raw:  list = []
     olx_raw: list = []
 
+    query = f"{make_str} {model_str} {year_num}".strip()
+
     try:
-        pw_scraper = PakWheelsScraper(timeout=12)
-        pw_raw = pw_scraper.scrape_search_page(make=make_str, model=model_str, year=year_num, page=1)
+        pw_scraper = PakWheelsScraper(timeout=15)
+        pw_raw = pw_scraper.scrape_search_page(query=query, page=1)[:6]
     except Exception as e:
         print(f"[find_comparables_and_stats] PakWheels error: {e}")
 
