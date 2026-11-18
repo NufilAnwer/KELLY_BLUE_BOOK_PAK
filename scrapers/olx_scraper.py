@@ -1,43 +1,39 @@
 """
 PakValuate Pro - OLX Pakistan Web Scraper
-Extracts structured used-car listings from OLX Pakistan.
+Extracts structured used-car listings from OLX Pakistan using curl_cffi TLS impersonation.
 """
 
 import time
 import random
 import re
-from typing import List, Dict, Optional
-import requests
+from typing import List, Dict
 from bs4 import BeautifulSoup
+from curl_cffi import requests as cffi_requests
 
-USER_AGENTS = [
-    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/121.0.0.0 Safari/537.36",
-    "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
-]
 
 class OLXScraper:
     BASE_URL = "https://www.olx.com.pk"
     SEARCH_ENDPOINT = "https://www.olx.com.pk/cars_c84"
 
-    def __init__(self, timeout: int = 10, polite_delay: tuple = (1.5, 3.0)):
-        self.session = requests.Session()
+    def __init__(self, timeout: int = 15, polite_delay: tuple = (0.5, 1.2)):
         self.timeout = timeout
         self.polite_delay = polite_delay
 
-    def _get_headers(self) -> Dict[str, str]:
-        return {
-            "User-Agent": random.choice(USER_AGENTS),
-            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Language": "en-US,en;q=0.9",
-            "Referer": "https://www.olx.com.pk/"
-        }
+    def _build_url(self, query: str) -> str:
+        clean_q = (query or "").strip().lower()
+        if not clean_q or clean_q in ("used cars", "cars", "all"):
+            return self.SEARCH_ENDPOINT
+        slug = re.sub(r"[^a-z0-9]+", "-", clean_q).strip("-")
+        return f"{self.SEARCH_ENDPOINT}/q-{slug}/"
 
-    def scrape_search(self, query: str, limit: int = 10) -> List[Dict]:
-        """Scrapes OLX search results using query string."""
-        url = f"{self.SEARCH_ENDPOINT}?q={requests.utils.quote(query)}"
+    def scrape_search(self, query: str, limit: int = 12) -> List[Dict]:
+        url = self._build_url(query)
         try:
-            resp = self.session.get(url, headers=self._get_headers(), timeout=self.timeout)
+            resp = cffi_requests.get(
+                url,
+                impersonate="chrome124",
+                timeout=self.timeout,
+            )
             if resp.status_code != 200:
                 print(f"[OLXScraper] Received status code {resp.status_code} from {url}")
                 return []
@@ -52,51 +48,63 @@ class OLXScraper:
 
     def _parse_items(self, soup: BeautifulSoup, limit: int) -> List[Dict]:
         listings = []
-        cards = soup.select("article[data-aut-id='itemBox'], li[aria-label='Listing']")
+        cards = soup.select("li[aria-label='Listing'], article[data-aut-id='itemBox']")
 
         for card in cards[:limit]:
             try:
-                title_elem = card.select_one("span[data-aut-id='itemTitle']") or card.select_one("h2") or card.select_one("a")
-                link_elem = card.select_one("a[href]")
-                price_elem = card.select_one("span[data-aut-id='itemPrice']") or card.select_one(".price")
-                # Select the widest img candidate — do NOT restrict to [src] so
-                # that lazy-loaded elements (which omit src) are also captured.
-                img_elem = card.select_one("img")
+                title_elem = (
+                    card.select_one("h2")
+                    or card.select_one("span[data-aut-id='itemTitle']")
+                    or card.select_one("[aria-label='Title']")
+                )
+                price_elem = (
+                    card.select_one("[aria-label='Price']")
+                    or card.select_one("span[data-aut-id='itemPrice']")
+                    or card.select_one(".price")
+                )
 
-                if not title_elem or not price_elem:
+                link_elem = card.find("a", href=True)
+                raw_href = link_elem["href"] if link_elem else ""
+                listing_url = f"{self.BASE_URL}{raw_href}" if raw_href.startswith("/") else raw_href
+
+                if not title_elem or not listing_url:
                     continue
 
                 title = title_elem.get_text(strip=True)
-                raw_href = link_elem.get("href", "") if link_elem else ""
-                listing_url = f"{self.BASE_URL}{raw_href}" if raw_href.startswith("/") else raw_href
+                price_raw = price_elem.get_text(strip=True) if price_elem else "0"
+                price_pkr = self._parse_pkr(price_raw)
 
-                price_raw = price_elem.get_text(strip=True)
-                digits = re.sub(r"[^\d]", "", price_raw)
-                price_pkr = int(digits) if digits else 0
-
-                # Bypass lazy-loading: prefer data-original / data-src / srcset
-                # before falling back to src (which is often a 1×1 placeholder).
+                # Lazy-load safe image extraction
+                img_elem = card.find("img")
                 img_url = ""
                 if img_elem:
-                    # srcset: take the first (smallest-listed) URL as the thumbnail
                     srcset = img_elem.get("srcset", "")
-                    if srcset:
-                        img_url = srcset.split(",")[0].strip().split(" ")[0]
-                    img_url = (
-                        img_elem.get("data-original")
-                        or img_elem.get("data-src")
-                        or img_url
-                        or img_elem.get("src", "")
-                    )
+                    srcset_first = srcset.split(",")[0].strip().split(" ")[0] if srcset else ""
+                    for candidate in (
+                        img_elem.get("data-original"),
+                        img_elem.get("data-src"),
+                        srcset_first,
+                        img_elem.get("src"),
+                    ):
+                        if candidate and candidate.startswith("http"):
+                            img_url = candidate
+                            break
 
-                # Extract subtitle details (e.g. "2018 - 65,000 km")
-                sub_elem = card.select_one("span[data-aut-id='itemDetails']") or card.select_one(".sub-title")
-                subtitle = sub_elem.get_text(strip=True) if sub_elem else ""
+                # Location / City
+                loc_elem = (
+                    card.select_one("span[aria-label='Location']")
+                    or card.select_one("span[data-aut-id='item-location']")
+                )
+                raw_loc = loc_elem.get_text(strip=True) if loc_elem else "Pakistan"
+                # OLX locations are often "DHA Phase 6, Lahore" -> extract the city
+                city = raw_loc.split(",")[-1].strip() if "," in raw_loc else raw_loc
 
-                year_match = re.search(r"\b(19\d{2}|20\d{2})\b", subtitle + " " + title)
+                # Subtitle / details for year & mileage
+                card_text = card.get_text(" ", strip=True)
+                year_match = re.search(r"\b(19\d{2}|20\d{2})\b", card_text)
                 year_val = int(year_match.group(1)) if year_match else None
 
-                mileage_match = re.search(r"([\d,]+)\s*km", subtitle + " " + title, re.IGNORECASE)
+                mileage_match = re.search(r"([\d,]+)\s*km", card_text, re.IGNORECASE)
                 mileage_val = int(mileage_match.group(1).replace(",", "")) if mileage_match else None
 
                 listings.append({
@@ -107,17 +115,28 @@ class OLXScraper:
                     "mileage_km": mileage_val,
                     "transmission": "Automatic" if "auto" in title.lower() else "Manual",
                     "fuel_type": "Hybrid" if "hybrid" in title.lower() else "Petrol",
-                    "city": "Pakistan",
-                    "registered_city": "Pakistan",
+                    "city": city or "Pakistan",
+                    "registered_city": city or "Pakistan",
                     "image_url": img_url or "https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=800&q=80",
-                    # Both keys so the backend and TS interfaces always find the URL
                     "listing_url": listing_url,
                     "url": listing_url,
                     "source": "OLX Pakistan",
-                    "source_badge": "OLX"
+                    "source_badge": "OLX",
                 })
             except Exception:
                 continue
 
         return listings
 
+    def _parse_pkr(self, text: str) -> int:
+        clean = text.replace("PKR", "").replace("Rs", "").replace(",", "").strip()
+        if "crore" in clean.lower():
+            match = re.search(r"([\d\.]+)", clean)
+            if match:
+                return int(float(match.group(1)) * 10000000)
+        elif "lacs" in clean.lower() or "lac" in clean.lower():
+            match = re.search(r"([\d\.]+)", clean)
+            if match:
+                return int(float(match.group(1)) * 100000)
+        digits = re.sub(r"[^\d]", "", clean)
+        return int(digits) if digits else 0

@@ -958,86 +958,97 @@ def similar_listings():
 # ---------------------------------------------------------
 
 def find_comparables_and_stats(make_str, model_str, year_num, variant_str="Standard", city_str="All", exclude_id=None):
-    """Calculates robust market statistics & returns verified comparable listings from PakWheels and OLX."""
-    if listings_df is None or listings_df.empty:
-        return {"lowest_pkr": 0, "highest_pkr": 0, "avg_pkr": 0, "median_pkr": 0, "count": 0, "pw_comps": [], "olx_comps": []}
+    """
+    Fetches live market comparables from PakWheels and OLX via real-time scrapers.
+    Calculates market statistics (min / max / avg / median) from the live dataset.
+    """
+    pw_raw:  list = []
+    olx_raw: list = []
+    
+    query = f"{make_str} {model_str} {year_num}".strip()
 
-    df = listings_df.copy()
+    try:
+        pw_scraper = PakWheelsScraper(timeout=15)
+        pw_raw = pw_scraper.scrape_search_page(query=query, page=1)[:6]
+    except Exception as e:
+        print(f"[find_comparables_and_stats] PakWheels error: {e}")
 
-    # Match make and model
-    m_mask = (df["make"].str.lower() == make_str.lower()) & (df["model"].str.lower() == model_str.lower())
-    matched_df = df[m_mask]
+    try:
+        olx_scraper = OLXScraper(timeout=15)
+        olx_raw = olx_scraper.scrape_search(query=query, limit=6)
+    except Exception as e:
+        print(f"[find_comparables_and_stats] OLX error: {e}")
 
-    # Filter year +/- 2 if enough records
-    if len(matched_df[matched_df["year"].between(year_num - 2, year_num + 2)]) >= 4:
-        matched_df = matched_df[matched_df["year"].between(year_num - 2, year_num + 2)]
+    all_raw = pw_raw + olx_raw
 
-    if matched_df.empty:
-        matched_df = df[df["make"].str.lower() == make_str.lower()].head(12)
-
-    if exclude_id is not None:
-        matched_df = matched_df[matched_df.index != exclude_id]
-
-    # Separate PakWheels and OLX
-    pw_df = matched_df[matched_df["source"].str.lower().str.contains("pakwheels")].head(6)
-    olx_df = matched_df[matched_df["source"].str.lower().str.contains("olx")].head(6)
-
-    # Prices array for statistics
-    prices = matched_df["price_pkr"].dropna().astype(float).tolist()
+    # --- Market price statistics ---
+    prices = [int(r["price_pkr"]) for r in all_raw if r.get("price_pkr")]
     if not prices:
-        prices = [3500000]
+        prices = [3_500_000]
 
-    low_p = int(np.min(prices))
+    low_p  = int(np.min(prices))
     high_p = int(np.max(prices))
-    avg_p = int(np.mean(prices))
-    med_p = int(np.median(prices))
+    avg_p  = int(np.mean(prices))
+    med_p  = int(np.median(prices))
 
-    def format_comp(row, idx):
-        is_pw = "pakwheels" in str(row.get("source", "")).lower()
-        live_url = str(row.get("url", ""))
-        if not live_url or "pakwheels.com.pk" in live_url or "item-" in live_url:
-            q_str = urllib.parse.quote_plus(f"{row.get('make','')} {row.get('model','')} {row.get('year','')}")
-            live_url = f"https://www.pakwheels.com/used-cars/search/-/?q={q_str}" if is_pw else f"https://www.olx.com.pk/cars_c84?q={q_str}"
+    def _format_comp(row: dict, idx: int) -> dict:
+        is_pw = "pakwheels" in row.get("source", "").lower()
+        url = row.get("url") or row.get("listing_url") or ""
+        
+        if not url or not url.startswith("http"):
+            q_str = urllib.parse.quote_plus(f"{row.get('make', make_str)} {row.get('model', model_str)} {row.get('year', year_num)}")
+            url = (
+                f"https://www.pakwheels.com/used-cars/search/-/?q={q_str}"
+                if is_pw
+                else f"https://www.olx.com.pk/cars_c84?q={q_str}"
+            )
 
-        p = int(row.get("price_pkr", 0))
+        p = int(row.get("price_pkr") or 0)
+        mileage = int(row.get("mileage_km") or 50_000)
+        city = row.get("registered_city") or row.get("city") or "Pakistan"
+        img = row.get("image_url") or "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800&auto=format&fit=crop"
+        
+        if not img.startswith("http"):
+            img = "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800&auto=format&fit=crop"
+
         return {
             "id": f"comp-{idx}",
             "source": "PakWheels" if is_pw else "OLX Pakistan",
-            "title": str(row.get("title", f"{row.get('year','')} {row.get('make','')} {row.get('model','')}")),
-            "make": str(row.get("make", make_str)),
-            "model": str(row.get("model", model_str)),
-            "variant": str(row.get("variant", variant_str)),
-            "year": int(row.get("year", year_num)),
+            "title": row.get("title") or f"{row.get('year', year_num)} {row.get('make', make_str)} {row.get('model', model_str)}",
+            "make": row.get("make", make_str),
+            "model": row.get("model", model_str),
+            "variant": row.get("variant", variant_str),
+            "year": int(row.get("year") or year_num),
             "price_pkr": p,
             "price_formatted": f"Rs {p:,}",
-            "price_in_lacs": f"Rs {p / 100000.0:.2f} Lacs",
-            "mileage_km": int(row.get("mileage_km", 50000)),
-            "mileage_formatted": f"{int(row.get('mileage_km', 50000)):,} km",
-            "registered_city": str(row.get("registered_city", "Lahore")),
-            "city": str(row.get("registered_city", "Lahore")),
-            "image_url": str(row.get("image_url", "https://images.unsplash.com/photo-1621007947382-bb3c3994e3fb?q=80&w=800&auto=format&fit=crop")),
-            "url": live_url,
-            "link": live_url,
-            "listing_url": live_url
+            "price_in_lacs": f"Rs {p / 100_000.0:.2f} Lacs",
+            "mileage_km": mileage,
+            "mileage_formatted": f"{mileage:,} km",
+            "registered_city": city,
+            "city": city,
+            "image_url": img,
+            "url": url,
+            "link": url,
+            "listing_url": url,
         }
 
-    pw_comps = [format_comp(r, idx) for idx, r in pw_df.iterrows()]
-    olx_comps = [format_comp(r, idx) for idx, r in olx_df.iterrows()]
+    pw_comps  = [_format_comp(r, i)       for i, r in enumerate(pw_raw[:6])]
+    olx_comps = [_format_comp(r, i + 100) for i, r in enumerate(olx_raw[:6])]
 
     return {
-        "lowest_price_pkr": low_p,
-        "lowest_price_formatted": f"Rs {low_p:,}",
-        "highest_price_pkr": high_p,
+        "lowest_price_pkr":        low_p,
+        "lowest_price_formatted":  f"Rs {low_p:,}",
+        "highest_price_pkr":       high_p,
         "highest_price_formatted": f"Rs {high_p:,}",
-        "average_price_pkr": avg_p,
+        "average_price_pkr":       avg_p,
         "average_price_formatted": f"Rs {avg_p:,}",
-        "median_price_pkr": med_p,
-        "median_price_formatted": f"Rs {med_p:,}",
-        "comparables_count": len(matched_df),
-        "pakwheels_count": len(pw_comps),
-        "olx_count": len(olx_comps),
+        "median_price_pkr":        med_p,
+        "median_price_formatted":  f"Rs {med_p:,}",
+        "comparables_count": len(all_raw),
+        "pakwheels_count":   len(pw_comps),
+        "olx_count":         len(olx_comps),
         "pakwheels_comparables": pw_comps,
-        "olx_comparables": olx_comps
+        "olx_comparables":       olx_comps,
     }
 
 @app.route("/api/listings/analyze-url", methods=["POST"])
