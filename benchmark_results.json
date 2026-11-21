@@ -1,50 +1,62 @@
 [
   {
-    "Model": "Linear Regression",
-    "MAE_Lacs": 6.029,
-    "MAE_PKR": 602908,
-    "RMSE_Lacs": 12.057,
-    "R2_Score": 0.8882,
-    "Train_Time_Sec": 0.24
+    "model": "XGBoost Regressor",
+    "mae_lacs": 2.403,
+    "mae_pkr": 240320,
+    "rmse_lacs": 6.059,
+    "rmse_pkr": 605945,
+    "r2_score": 0.9675,
+    "rmsle": 0.1011,
+    "train_time_sec": 6.29
   },
   {
-    "Model": "Ridge Regression",
-    "MAE_Lacs": 6.183,
-    "MAE_PKR": 618348,
-    "RMSE_Lacs": 11.438,
-    "R2_Score": 0.8994,
-    "Train_Time_Sec": 0.13
+    "model": "CatBoost Regressor",
+    "mae_lacs": 2.589,
+    "mae_pkr": 258909,
+    "rmse_lacs": 5.44,
+    "rmse_pkr": 544040,
+    "r2_score": 0.9738,
+    "rmsle": 0.1204,
+    "train_time_sec": 8.89
   },
   {
-    "Model": "Decision Tree",
-    "MAE_Lacs": 4.567,
-    "MAE_PKR": 456740,
-    "RMSE_Lacs": 11.767,
-    "R2_Score": 0.8935,
-    "Train_Time_Sec": 0.19
+    "model": "Gradient Boosting",
+    "mae_lacs": 2.709,
+    "mae_pkr": 270922,
+    "rmse_lacs": 6.627,
+    "rmse_pkr": 662682,
+    "r2_score": 0.9612,
+    "rmsle": 0.1196,
+    "train_time_sec": 47.19
   },
   {
-    "Model": "Random Forest",
-    "MAE_Lacs": 3.263,
-    "MAE_PKR": 326288,
-    "RMSE_Lacs": 8.357,
-    "R2_Score": 0.9463,
-    "Train_Time_Sec": 2.41
+    "model": "Random Forest",
+    "mae_lacs": 3.236,
+    "mae_pkr": 323556,
+    "rmse_lacs": 8.789,
+    "rmse_pkr": 878945,
+    "r2_score": 0.9317,
+    "rmsle": 0.1407,
+    "train_time_sec": 38.87
   },
   {
-    "Model": "Gradient Boosting",
-    "MAE_Lacs": 2.73,
-    "MAE_PKR": 273022,
-    "RMSE_Lacs": 6.6,
-    "R2_Score": 0.9665,
-    "Train_Time_Sec": 13.64
+    "model": "Linear Regression",
+    "mae_lacs": 5.624,
+    "mae_pkr": 562367,
+    "rmse_lacs": 10.406,
+    "rmse_pkr": 1040597,
+    "r2_score": 0.9043,
+    "rmsle": 0.4998,
+    "train_time_sec": 1.14
   },
   {
-    "Model": "XGBoost Regressor",
-    "MAE_Lacs": 2.337,
-    "MAE_PKR": 233699,
-    "RMSE_Lacs": 5.833,
-    "R2_Score": 0.9738,
-    "Train_Time_Sec": 0.99
+    "model": "Ridge Regression",
+    "mae_lacs": 5.729,
+    "mae_pkr": 572924,
+    "rmse_lacs": 10.407,
+    "rmse_pkr": 1040732,
+    "r2_score": 0.9043,
+    "rmsle": 0.4999,
+    "train_time_sec": 0.48
   }
 ]

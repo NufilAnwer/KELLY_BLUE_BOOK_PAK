@@ -1,0 +1,10 @@
+{
+  "confidence_level": 0.9,
+  "alpha": 0.1,
+  "calibration_size": 1089,
+  "conformal_margin_lacs": 3.279,
+  "conformal_margin_pkr": 327922,
+  "empirical_eval_coverage": 0.9109,
+  "guaranteed_coverage": ">= 90.0%",
+  "methodology": "Split-Conformal Prediction with finite-sample marginal coverage validity."
+}

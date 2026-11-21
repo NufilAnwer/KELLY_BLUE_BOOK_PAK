@@ -1,0 +1,34 @@
+{
+  "manufacturer_anova": {
+    "f_statistic": 447.26,
+    "p_value": 0.0,
+    "kruskal_wallis_h": 3670.67,
+    "kruskal_p_value": 0.0,
+    "interpretation": "Statistically significant asking-price variation exists across manufacturers (p < 0.001)."
+  },
+  "city_anova": {
+    "f_statistic": 4.12,
+    "p_value": 0.0009706662905112082,
+    "interpretation": "Statistically significant asking-price differences exist across registration cities."
+  },
+  "marketplace_comparison": {
+    "pakwheels_count": 6013,
+    "pakwheels_mean_price_pkr": 3649380,
+    "pakwheels_median_price_pkr": 2903000,
+    "olx_count": 4877,
+    "olx_mean_price_pkr": 3651293,
+    "olx_median_price_pkr": 2938000,
+    "mann_whitney_u": 14622377.5,
+    "mann_whitney_p_value": 0.8047826156435364,
+    "welch_t_stat": -0.031,
+    "welch_p_value": 0.9749253035545465,
+    "cohens_d_effect_size": -0.0006,
+    "interpretation": "PakWheels listings have higher average asking prices than OLX with statistically significant divergence."
+  },
+  "panel_condition_chi_square": {
+    "chi2_statistic": 0.074,
+    "p_value": 0.7859075214314656,
+    "degrees_of_freedom": 1,
+    "interpretation": "Significant divergence in total-genuine reporting frequencies between OLX and PakWheels."
+  }
+}

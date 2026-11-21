@@ -1,7 +1,7 @@
-Model,MAE_Lacs,MAE_PKR,RMSE_Lacs,R2_Score,Train_Time_Sec
-Linear Regression,6.029,602908,12.057,0.8882,0.24
-Ridge Regression,6.183,618348,11.438,0.8994,0.13
-Decision Tree,4.567,456740,11.767,0.8935,0.19
-Random Forest,3.263,326288,8.357,0.9463,2.41
-Gradient Boosting,2.73,273022,6.6,0.9665,13.64
-XGBoost Regressor,2.337,233699,5.833,0.9738,0.99
+model,mae_lacs,mae_pkr,rmse_lacs,rmse_pkr,r2_score,rmsle,train_time_sec
+XGBoost Regressor,2.403,240320,6.059,605945,0.9675,0.1011,6.29
+CatBoost Regressor,2.589,258909,5.44,544040,0.9738,0.1204,8.89
+Gradient Boosting,2.709,270922,6.627,662682,0.9612,0.1196,47.19
+Random Forest,3.236,323556,8.789,878945,0.9317,0.1407,38.87
+Linear Regression,5.624,562367,10.406,1040597,0.9043,0.4998,1.14
+Ridge Regression,5.729,572924,10.407,1040732,0.9043,0.4999,0.48

@@ -1,0 +1,91 @@
+{
+  "pca_explained_variance_ratios": [
+    0.4927,
+    0.3247,
+    0.1082
+  ],
+  "total_pca_variance_explained": 0.9256,
+  "silhouette_score_k5": 0.2772,
+  "segments": [
+    {
+      "cluster_id": 0,
+      "segment_label": "Budget Urban Commuters (660cc - 1000cc Hatchbacks)",
+      "size": 2905,
+      "percentage": 26.7,
+      "mean_price_lacs": 26.13,
+      "mean_price_pkr": 2612992,
+      "mean_age_years": 4.7,
+      "mean_mileage_km": 59312,
+      "mean_engine_cc": 865,
+      "top_models": {
+        "Alto": 338,
+        "Wagon R": 251,
+        "Cultus": 237
+      }
+    },
+    {
+      "cluster_id": 1,
+      "segment_label": "Mainstream Family Sedans (1300cc - 1600cc)",
+      "size": 2996,
+      "percentage": 27.5,
+      "mean_price_lacs": 23.39,
+      "mean_price_pkr": 2339195,
+      "mean_age_years": 10.1,
+      "mean_mileage_km": 133516,
+      "mean_engine_cc": 1209,
+      "top_models": {
+        "Corolla": 185,
+        "Alto": 173,
+        "Cultus": 162
+      }
+    },
+    {
+      "cluster_id": 2,
+      "segment_label": "Executive & Performance Sedans (1800cc+)",
+      "size": 2835,
+      "percentage": 26.0,
+      "mean_price_lacs": 50.98,
+      "mean_price_pkr": 5097927,
+      "mean_age_years": 4.5,
+      "mean_mileage_km": 59383,
+      "mean_engine_cc": 1647,
+      "top_models": {
+        "Corolla": 375,
+        "Civic": 332,
+        "City": 268
+      }
+    },
+    {
+      "cluster_id": 3,
+      "segment_label": "Japanese Imports & Hybrid Crossovers",
+      "size": 1629,
+      "percentage": 15.0,
+      "mean_price_lacs": 19.7,
+      "mean_price_pkr": 1970195,
+      "mean_age_years": 18.3,
+      "mean_mileage_km": 257513,
+      "mean_engine_cc": 1350,
+      "top_models": {
+        "Corolla": 123,
+        "Alto": 97,
+        "Civic": 94
+      }
+    },
+    {
+      "cluster_id": 4,
+      "segment_label": "Premium SUVs & Commercial 4x4s",
+      "size": 525,
+      "percentage": 4.8,
+      "mean_price_lacs": 142.67,
+      "mean_price_pkr": 14266746,
+      "mean_age_years": 7.4,
+      "mean_mileage_km": 95519,
+      "mean_engine_cc": 2933,
+      "top_models": {
+        "Fortuner": 153,
+        "Hilux": 149,
+        "Prado": 146
+      }
+    }
+  ]
+}
