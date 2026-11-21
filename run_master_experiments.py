@@ -19,6 +19,7 @@ import sys
 import json
 import time
 import math
+import joblib
 import numpy as np
 import pandas as pd
 from scipy import stats
@@ -714,6 +715,12 @@ print("[+] Saved cross_platform_generalization.json")
 # Serializing Production Model Pipeline
 # =========================================================================
 prod_pipeline_path = os.path.join(BASE_DIR, "pakvaluate_model_pipeline.joblib")
+if "pipe_prod" not in locals():
+    pipe_prod = Pipeline([
+        ("preprocessor", preprocessor_full),
+        ("regressor", xgb.XGBRegressor(n_estimators=300, max_depth=7, learning_rate=0.05, random_state=42, n_jobs=1))
+    ])
+    pipe_prod.fit(df_model[all_numeric + all_categorical], df_model["price_in_lacs"])
 joblib.dump(pipe_prod, prod_pipeline_path)
 print(f"[+] Serialized production model pipeline to: {prod_pipeline_path}")
 
