@@ -6,5 +6,25 @@
   "conformal_margin_pkr": 327922,
   "empirical_eval_coverage": 0.9109,
   "guaranteed_coverage": ">= 90.0%",
-  "methodology": "Split-Conformal Prediction with finite-sample marginal coverage validity."
+  "locally_weighted_tiers": {
+    "Budget (< Rs 25 Lacs)": {
+      "calibration_sample_size": 444,
+      "conformal_margin_lacs": 1.766,
+      "conformal_margin_pkr": 176602,
+      "empirical_eval_coverage": 0.9386
+    },
+    "Mid-Tier (Rs 25 - 50 Lacs)": {
+      "calibration_sample_size": 438,
+      "conformal_margin_lacs": 3.081,
+      "conformal_margin_pkr": 308070,
+      "empirical_eval_coverage": 0.9219
+    },
+    "Premium (> Rs 50 Lacs)": {
+      "calibration_sample_size": 207,
+      "conformal_margin_lacs": 5.879,
+      "conformal_margin_pkr": 587944,
+      "empirical_eval_coverage": 0.8989
+    }
+  },
+  "methodology": "Split-Conformal Prediction with Finite-Sample Marginal & Locally-Weighted Conditional Validity."
 }

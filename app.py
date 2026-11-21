@@ -158,37 +158,52 @@ def prepare_feature_dict(data):
         "right_side_quarter_panel": ["right_side_quarter_panel", "right_pillar", "right_apron"],
     }
 
+    has_explicit_audit = bool(panels_input or any(p in data and data[p] for p in ALL_15_PANELS))
+    missing_panels_count = 0
+
     for panel in ALL_15_PANELS:
         cond_raw = None
         candidates = [panel] + panel_aliases.get(panel, [])
         for c in candidates:
-            if c in data and data[c] is not None:
+            if c in data and data[c] is not None and str(data[c]).strip() != "":
                 cond_raw = str(data[c]).lower().strip()
                 break
-            elif c in panels_input and panels_input[c] is not None:
+            elif c in panels_input and panels_input[c] is not None and str(panels_input[c]).strip() != "":
                 cond_raw = str(panels_input[c]).lower().strip()
                 break
 
-        if not cond_raw:
-            cond_raw = "genuine"
-
-        # map conditions (supporting: Original Paint, Shower / Repainted, Putty Applied, Replaced Panel, Damaged / Repaired)
-        if "replace" in cond_raw:
-            norm_cond = "replaced"
-            pieces_replaced += 1
-        elif "putty" in cond_raw or "poteen" in cond_raw or "bondon" in cond_raw or "damage" in cond_raw:
-            norm_cond = "touchup_with_putty"
-            pieces_with_putty += 1
-        elif "touch" in cond_raw or "shower" in cond_raw or "paint" in cond_raw or "respray" in cond_raw:
-            norm_cond = "touchup_no_putty"
-            pieces_paint_no_putty += 1
+        if cond_raw:
+            # map conditions (supporting: Original Paint, Shower / Repainted, Putty Applied, Replaced Panel, Damaged / Repaired)
+            if "replace" in cond_raw:
+                norm_cond = "replaced"
+                pieces_replaced += 1
+            elif "putty" in cond_raw or "poteen" in cond_raw or "bondon" in cond_raw or "damage" in cond_raw:
+                norm_cond = "touchup_with_putty"
+                pieces_with_putty += 1
+            elif "touch" in cond_raw or "shower" in cond_raw or "paint" in cond_raw or "respray" in cond_raw:
+                norm_cond = "touchup_no_putty"
+                pieces_paint_no_putty += 1
+            elif "genuine" in cond_raw or "original" in cond_raw:
+                norm_cond = "genuine"
+            else:
+                norm_cond = "touchup_no_putty"
         else:
-            norm_cond = "genuine"
+            missing_panels_count += 1
+            # Methodological Rule 5: Missing panels must NOT automatically be certified genuine.
+            # Impute according to empirical fleet modal condition by vehicle age.
+            if age >= 8:
+                norm_cond = "touchup_no_putty"
+            else:
+                norm_cond = "genuine"
 
         panel_state_dict[panel] = norm_cond
 
     total_pieces_damaged = pieces_paint_no_putty + pieces_with_putty + pieces_replaced
-    is_total_genuine = 1 if total_pieces_damaged == 0 else 0
+    # Total Genuine Showroom State requires:
+    # 1. User performed an explicit audit
+    # 2. All panels were explicitly verified genuine (missing_panels_count == 0)
+    # 3. total_pieces_damaged == 0
+    is_total_genuine = 1 if (has_explicit_audit and missing_panels_count == 0 and total_pieces_damaged == 0) else 0
 
     # Panel damage score (heuristic depreciation index)
     panel_damage_score = (
@@ -531,6 +546,32 @@ def predict():
         # SHAP Explanation
         shap_res = compute_shap_analysis(df_actual, pred_lacs)
 
+        # Locally-Weighted / Price-Tier Heteroscedastic Conformal Prediction Margin
+        conformal_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "conformal_calibration.json")
+        conformal_margin_pkr = 328000
+        conformal_tier = "Global Split-Conformal (90%)"
+        if os.path.exists(conformal_file):
+            try:
+                with open(conformal_file, "r", encoding="utf-8") as cf:
+                    cdata = json.load(cf)
+                tiers = cdata.get("locally_weighted_tiers", {})
+                if pred_lacs < 25.0 and "Budget (< Rs 25 Lacs)" in tiers:
+                    conformal_margin_pkr = tiers["Budget (< Rs 25 Lacs)"]["conformal_margin_pkr"]
+                    conformal_tier = "Locally-Weighted Budget Tier (< Rs 25 Lacs)"
+                elif pred_lacs <= 50.0 and "Mid-Tier (Rs 25 - 50 Lacs)" in tiers:
+                    conformal_margin_pkr = tiers["Mid-Tier (Rs 25 - 50 Lacs)"]["conformal_margin_pkr"]
+                    conformal_tier = "Locally-Weighted Mid-Tier (Rs 25 - 50 Lacs)"
+                elif "Premium (> Rs 50 Lacs)" in tiers:
+                    conformal_margin_pkr = tiers["Premium (> Rs 50 Lacs)"]["conformal_margin_pkr"]
+                    conformal_tier = "Locally-Weighted Premium Tier (> Rs 50 Lacs)"
+                else:
+                    conformal_margin_pkr = cdata.get("conformal_margin_pkr", 328000)
+            except Exception:
+                pass
+
+        lower_bound_pkr = max(200000, pred_pkr - conformal_margin_pkr)
+        upper_bound_pkr = pred_pkr + conformal_margin_pkr
+
         response = {
             "predicted_price_pkr": pred_pkr,
             "predicted_price_lacs": round(pred_lacs, 2),
@@ -538,6 +579,15 @@ def predict():
             "predicted_formatted": f"Rs {pred_pkr:,}",
             "price_range_min": f"Rs {range_min_pkr:,}",
             "price_range_max": f"Rs {range_max_pkr:,}",
+            "prediction_interval": {
+                "confidence_level": 0.90,
+                "tier_name": conformal_tier,
+                "margin_pkr": conformal_margin_pkr,
+                "margin_formatted": f"±Rs {conformal_margin_pkr:,}",
+                "lower_bound_pkr": lower_bound_pkr,
+                "upper_bound_pkr": upper_bound_pkr,
+                "interval_formatted": f"Rs {lower_bound_pkr:,} – Rs {upper_bound_pkr:,}"
+            },
             "pakwheels_asking_pkr": f"Rs {pw_asking_pkr:,}",
             "olx_quick_sale_pkr": f"Rs {olx_cash_pkr:,}",
             "base_genuine_pkr": genuine_pkr,
@@ -585,23 +635,52 @@ def full_valuation():
         chassis = safe_int(data.get("chassis_damage", 0), 0)
         radiator = safe_int(data.get("radiator_support_damage", 0), 0)
 
-        discount_factor = 1.0
         critical_warnings = []
         if accidental:
-            discount_factor -= 0.12
-            critical_warnings.append("⚠️ Structural Accident History reported. Frame alignment inspection recommended.")
+            critical_warnings.append("⚠️ Structural Accident History reported. Frame alignment and geometry inspection recommended.")
         if airbags:
-            discount_factor -= 0.15
             critical_warnings.append("🚨 Airbag Deployment recorded. Ensure SRS control module & sensors replaced with genuine OEM.")
         if chassis:
-            discount_factor -= 0.20
             critical_warnings.append("⛔ Main Chassis / Pillar Damage reported. Severe safety depreciation applied.")
         if radiator:
-            discount_factor -= 0.05
             critical_warnings.append("⚠️ Radiator Core Support repair noted. Inspect front aprons for hairline fractures.")
 
-        pred_lacs = max(3.0, pred_lacs * discount_factor)
+        # Note: 'accidental', 'seals_intact', 'structural_risk_index', and 'panel_damage_score'
+        # are already incorporated directly into df_actual and evaluated by the XGBoost pipeline.
+        # We only apply empirical safety discounts for catastrophic unlisted safety hazards:
+        structural_safety_factor = 1.0
+        if chassis:
+            structural_safety_factor -= 0.15
+        if airbags:
+            structural_safety_factor -= 0.10
+        if radiator:
+            structural_safety_factor -= 0.05
+
+        pred_lacs = max(3.0, pred_lacs * structural_safety_factor)
         pred_pkr = int(pred_lacs * 100000)
+
+        # Locally-Weighted / Price-Tier Heteroscedastic Conformal Interval
+        conformal_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), "conformal_calibration.json")
+        conformal_margin_pkr = 328000
+        conformal_tier = "Global Split-Conformal (90%)"
+        if os.path.exists(conformal_file):
+            try:
+                with open(conformal_file, "r", encoding="utf-8") as cf:
+                    cdata = json.load(cf)
+                tiers = cdata.get("locally_weighted_tiers", {})
+                if pred_lacs < 25.0 and "Budget (< Rs 25 Lacs)" in tiers:
+                    conformal_margin_pkr = tiers["Budget (< Rs 25 Lacs)"]["conformal_margin_pkr"]
+                    conformal_tier = "Locally-Weighted Budget Tier (< Rs 25 Lacs)"
+                elif pred_lacs <= 50.0 and "Mid-Tier (Rs 25 - 50 Lacs)" in tiers:
+                    conformal_margin_pkr = tiers["Mid-Tier (Rs 25 - 50 Lacs)"]["conformal_margin_pkr"]
+                    conformal_tier = "Locally-Weighted Mid-Tier (Rs 25 - 50 Lacs)"
+                elif "Premium (> Rs 50 Lacs)" in tiers:
+                    conformal_margin_pkr = tiers["Premium (> Rs 50 Lacs)"]["conformal_margin_pkr"]
+                    conformal_tier = "Locally-Weighted Premium Tier (> Rs 50 Lacs)"
+                else:
+                    conformal_margin_pkr = cdata.get("conformal_margin_pkr", 328000)
+            except Exception:
+                pass
 
         # Health Scores (0 - 100)
         damaged_count = row_actual["total_pieces_damaged"]
@@ -773,6 +852,14 @@ def full_valuation():
                 "fair_market_value_formatted": f"Rs {pred_pkr:,}",
                 "range_min_formatted": f"Rs {range_min:,}",
                 "range_max_formatted": f"Rs {range_max:,}",
+                "prediction_interval": {
+                    "confidence_level": 0.90,
+                    "tier_name": conformal_tier,
+                    "margin_pkr": conformal_margin_pkr,
+                    "margin_formatted": f"±Rs {conformal_margin_pkr:,}",
+                    "lower_bound_formatted": f"Rs {max(200000, pred_pkr - conformal_margin_pkr):,}",
+                    "upper_bound_formatted": f"Rs {pred_pkr + conformal_margin_pkr:,}"
+                },
                 "confidence_score": 96.4,
                 "private_sale_range": f"Rs {private_sale_low:.2f} – {private_sale_high:.2f} Lacs",
                 "dealer_trade_range": f"Rs {dealer_trade_low:.2f} – {dealer_trade_high:.2f} Lacs",
