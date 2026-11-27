@@ -2032,32 +2032,55 @@ def analyze_listing_url():
 
         pred_pkr = int(pred_lacs * 100000)
         diff_pkr = asking_pkr - pred_pkr
-        diff_pct = round(abs(diff_pkr) / pred_pkr * 100.0, 1)
+        signed_diff_pct = round((diff_pkr / pred_pkr) * 100.0, 1)
+        abs_diff_pct = abs(signed_diff_pct)
 
-        # Conformal prediction interval with locally weighted conditional calibration
+        # Conformal prediction interval with locally weighted conditional calibration from conformal_calibration.json
+        conformal_file = find_file("conformal_calibration.json")
         if pred_pkr > 5000000:
-            conformal_margin = 587944   # Premium Tier (> Rs 50 Lacs)
+            conformal_margin = 587944
+            tier_key = "Premium (> Rs 50 Lacs)"
         elif pred_pkr >= 2500000:
-            conformal_margin = 308070   # Mid-Tier (Rs 25 - 50 Lacs)
+            conformal_margin = 308070
+            tier_key = "Mid-Tier (Rs 25 - 50 Lacs)"
         else:
-            conformal_margin = 176602   # Budget Tier (< Rs 25 Lacs)
+            conformal_margin = 176602
+            tier_key = "Budget (< Rs 25 Lacs)"
+
+        if os.path.exists(conformal_file):
+            try:
+                with open(conformal_file, "r", encoding="utf-8") as cf:
+                    cdata = json.load(cf)
+                rel_q = cdata.get("relative_margin_90")
+                if rel_q:
+                    conformal_margin = int(round(pred_pkr * min(0.08, float(rel_q))))
+                else:
+                    tiers = cdata.get("locally_weighted_tiers", {})
+                    if tier_key in tiers:
+                        conformal_margin = int(tiers[tier_key].get("conformal_margin_pkr", conformal_margin))
+            except Exception:
+                pass
 
         range_low = max(100000, pred_pkr - conformal_margin)
         range_high = pred_pkr + conformal_margin
 
         # Statistically rigorous verdict determination using conformal confidence bounds
-        if range_low <= asking_pkr <= range_high or diff_pct <= 5.0:
+        direction_word = "above" if diff_pkr >= 0 else "below"
+        if range_low <= asking_pkr <= range_high or abs_diff_pct <= 5.0:
             verdict = "Fair Price"
             verdict_badge = "bg-blue-50 text-blue-700 border-blue-200"
-            verdict_desc = f"Seller asking price is within the 90% conformal fair market range ({diff_pct}% deviation from algorithmic mean)."
+            verdict_desc = (
+                f"Seller asking price is within the 90% conformal fair market range "
+                f"(Rs {abs(diff_pkr):,} / {abs_diff_pct}% {direction_word} algorithmic fair value)."
+            )
         elif asking_pkr > range_high:
             verdict = "Overpriced"
             verdict_badge = "bg-rose-50 text-rose-700 border-rose-200"
-            verdict_desc = f"Seller asking price exceeds 90% conformal fair market ceiling by Rs {asking_pkr - range_high:,} (+{diff_pct}% above model estimate)."
+            verdict_desc = f"Seller asking price exceeds 90% conformal fair market ceiling by Rs {asking_pkr - range_high:,} (+{abs_diff_pct}% above model estimate)."
         else:
             verdict = "Underpriced"
             verdict_badge = "bg-emerald-50 text-emerald-700 border-emerald-200"
-            verdict_desc = f"Priced Rs {abs(diff_pkr):,} ({diff_pct}%) below algorithmic fair value — high liquidation value or potential unlisted defects."
+            verdict_desc = f"Priced Rs {abs(diff_pkr):,} (-{abs_diff_pct}%) below algorithmic fair value — high liquidation value or potential unlisted defects."
 
         # Comparable listings and market price stats
         stats_and_comps = find_comparables_and_stats(make_val, model_val, year_val, variant_val, city_val)
@@ -2097,7 +2120,7 @@ def analyze_listing_url():
                 "predicted_price_lacs": f"Rs {pred_lacs:.2f} Lacs",
                 "price_difference_pkr": abs(diff_pkr),
                 "price_difference_formatted": f"Rs {abs(diff_pkr):,}",
-                "difference_pct": diff_pct,
+                "difference_pct": signed_diff_pct,
                 "verdict": verdict,
                 "verdict_badge": verdict_badge,
                 "verdict_desc": verdict_desc,
