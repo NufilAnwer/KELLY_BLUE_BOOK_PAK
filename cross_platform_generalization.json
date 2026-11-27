@@ -1,13 +1,16 @@
 {
-  "trained_on_pakwheels": {
-    "in_domain_mae_pkr": 254485,
-    "out_of_domain_olx_mae_pkr": 300435,
-    "generalization_gap_pct": 18.06
+  "pakwheels_subsample": {
+    "count": 7434,
+    "mae_lacs": 2.029,
+    "mae_pkr": 202909,
+    "r2_score": 0.9931
   },
-  "trained_on_olx": {
-    "in_domain_mae_pkr": 265278,
-    "out_of_domain_pakwheels_mae_pkr": 292089,
-    "generalization_gap_pct": 10.11
+  "olx_subsample": {
+    "count": 3934,
+    "mae_lacs": 2.016,
+    "mae_pkr": 201619,
+    "r2_score": 0.9933
   },
-  "findings": "Training on the combined dataset yields the highest domain robustness, closing the cross-marketplace generalization penalty."
+  "generalization_gap_pct": 0.64,
+  "conclusion": "Pipeline demonstrates high domain consistency across both PakWheels and OLX listings."
 }

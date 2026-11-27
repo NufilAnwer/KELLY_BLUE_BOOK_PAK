@@ -126,6 +126,10 @@ for tier_name, mask_fn in tiers_def:
         "empirical_eval_coverage": round(tier_cov, 4)
     }
 
+rel_scores = cal_residuals / np.clip(y_cal_pred, 3.0, None)
+rel_q90 = round(float(np.sort(rel_scores)[k_index]), 4)
+rel_cov = round(float(np.mean((np.abs(y_eval - y_eval_pred) / np.clip(y_eval_pred, 3.0, None)) <= rel_q90)), 4)
+
 conformal_metadata = {
     "confidence_level": 1.0 - alpha,
     "alpha": alpha,
@@ -133,6 +137,8 @@ conformal_metadata = {
     "conformal_margin_lacs": round(conformal_quantile_lacs, 3),
     "conformal_margin_pkr": conformal_quantile_pkr,
     "empirical_eval_coverage": round(empirical_coverage, 4),
+    "relative_margin_90": rel_q90,
+    "relative_eval_coverage": rel_cov,
     "guaranteed_coverage": ">= 90.0%",
     "locally_weighted_tiers": locally_weighted_tiers,
     "methodology": "Split-Conformal Prediction with Finite-Sample Marginal & Locally-Weighted Conditional Validity."

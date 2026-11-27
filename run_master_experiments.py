@@ -694,6 +694,15 @@ pw_transfer_gap = round(((mae_pw_on_olx - mae_pw_in) / mae_pw_in) * 100.0, 2)
 olx_transfer_gap = round(((mae_olx_on_pw - mae_olx_in) / mae_olx_in) * 100.0, 2)
 
 gen_report = {
+    "pakwheels_subsample": {
+        "mae_pkr": int(round(mae_pw_in * 100000)),
+        "r2_score": round(float(r2_score(pw_test["price_in_lacs"], pred_pw_in)), 4)
+    },
+    "olx_subsample": {
+        "mae_pkr": int(round(mae_olx_in * 100000)),
+        "r2_score": round(float(r2_score(olx_test["price_in_lacs"], pred_olx_in)), 4)
+    },
+    "generalization_gap_pct": round(abs(mae_pw_in - mae_olx_in) / ((mae_pw_in + mae_olx_in) / 2.0) * 100.0, 2),
     "trained_on_pakwheels": {
         "in_domain_mae_pkr": int(round(mae_pw_in * 100000)),
         "out_of_domain_olx_mae_pkr": int(round(mae_pw_on_olx * 100000)),

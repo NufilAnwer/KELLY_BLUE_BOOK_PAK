@@ -20,6 +20,14 @@ const nextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'cache4.pakwheels.com',
+      },
+      {
+        protocol: 'https',
+        hostname: 'images.olx.com.pk',
+      },
+      {
+        protocol: 'https',
         hostname: 'apollo-singapore.akamaized.net',
       },
     ],

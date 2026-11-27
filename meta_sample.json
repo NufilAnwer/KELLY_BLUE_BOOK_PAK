@@ -19,16 +19,21 @@
   "make_models": {
     "Changan": [
       "Alsvin",
-      "Karvaan"
+      "Karvaan",
+      "Oshan X7"
     ],
     "Daihatsu": [
       "Cuore",
-      "Mira"
+      "Hijet",
+      "Mira",
+      "Move"
     ],
     "Honda": [
       "BR-V",
       "City",
       "Civic",
+      "HR-V",
+      "N Box",
       "Vezel"
     ],
     "Hyundai": [
@@ -38,14 +43,17 @@
     ],
     "KIA": [
       "Picanto",
+      "Sorento",
       "Sportage",
       "Stonic"
     ],
     "MG": [
-      "HS"
+      "HS",
+      "ZS"
     ],
     "Nissan": [
-      "Dayz"
+      "Dayz",
+      "Note"
     ],
     "Suzuki": [
       "Alto",
@@ -60,27 +68,52 @@
     ],
     "Toyota": [
       "Aqua",
+      "C-HR",
       "Corolla",
+      "Corolla Cross",
       "Fortuner",
       "Hilux",
+      "Land Cruiser",
+      "Passo",
       "Prado",
+      "Premio",
       "Prius",
+      "Raize",
       "Vitz",
       "Yaris"
+    ],
+    "Chery": [
+      "Tiggo 4 Pro",
+      "Tiggo 8 Pro"
+    ],
+    "DFSK": [
+      "Glory 580"
+    ],
+    "Haval": [
+      "H6",
+      "Jolion"
+    ],
+    "Proton": [
+      "Saga",
+      "X70"
     ]
   },
   "makes": [
     "Changan",
+    "Chery",
+    "DFSK",
     "Daihatsu",
+    "Haval",
     "Honda",
     "Hyundai",
     "KIA",
     "MG",
     "Nissan",
+    "Proton",
     "Suzuki",
     "Toyota"
   ],
-  "max_year": 2024,
+  "max_year": 2026,
   "min_year": 2004,
   "model_details": {
     "Alsvin": {
@@ -89,7 +122,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Changan",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2021,
       "variants": [
         "1.5 Lumiere DCT"
@@ -101,7 +134,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Manual",
       "make": "Suzuki",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2019,
       "variants": [
         "VXL AGS",
@@ -114,7 +147,7 @@
       "default_fuel": "Hybrid",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2021,
+      "max_year": 2026,
       "min_year": 2013,
       "variants": [
         "Hybrid S"
@@ -126,7 +159,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Honda",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2017,
       "variants": [
         "i-VTEC S"
@@ -138,7 +171,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Manual",
       "make": "Suzuki",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2010,
       "variants": [
         "VX Euro II"
@@ -150,7 +183,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Manual",
       "make": "Honda",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2004,
       "variants": [
         "1.3 i-VTEC",
@@ -165,7 +198,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Honda",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2006,
       "variants": [
         "1.8 i-VTEC Oriel (X)",
@@ -181,7 +214,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2010,
       "variants": [
         "Altis 1.6",
@@ -196,7 +229,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Suzuki",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2017,
       "variants": [
         "Auto Gear Shift",
@@ -221,7 +254,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Manual",
       "make": "Daihatsu",
-      "max_year": 2012,
+      "max_year": 2026,
       "min_year": 2004,
       "variants": [
         "CX Eco"
@@ -233,7 +266,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Nissan",
-      "max_year": 2022,
+      "max_year": 2026,
       "min_year": 2014,
       "variants": [
         "Highway Star"
@@ -245,7 +278,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Hyundai",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2021,
       "variants": [
         "GLS 2.0"
@@ -257,7 +290,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Suzuki",
-      "max_year": 2023,
+      "max_year": 2026,
       "min_year": 2015,
       "variants": [
         "PA / Join"
@@ -269,7 +302,7 @@
       "default_fuel": "Diesel",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2018,
       "variants": [
         "Sigma 4 2.8 Diesel"
@@ -281,7 +314,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "MG",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2020,
       "variants": [
         "Exclusive 1.5 Turbo"
@@ -293,7 +326,7 @@
       "default_fuel": "Diesel",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2018,
       "variants": [
         "Revo Rocco"
@@ -305,7 +338,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Manual",
       "make": "Changan",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2018,
       "variants": [
         "Plus"
@@ -317,7 +350,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Manual",
       "make": "Suzuki",
-      "max_year": 2019,
+      "max_year": 2026,
       "min_year": 2006,
       "variants": [
         "VXR"
@@ -329,7 +362,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Daihatsu",
-      "max_year": 2022,
+      "max_year": 2026,
       "min_year": 2012,
       "variants": [
         "ES"
@@ -341,7 +374,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "KIA",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2019,
       "variants": [
         "Automatic"
@@ -353,7 +386,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2020,
+      "max_year": 2026,
       "min_year": 2008,
       "variants": [
         "TX 2.7"
@@ -365,7 +398,7 @@
       "default_fuel": "Hybrid",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2021,
+      "max_year": 2026,
       "min_year": 2012,
       "variants": [
         "1.8 S"
@@ -377,7 +410,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Hyundai",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2021,
       "variants": [
         "2.5"
@@ -389,7 +422,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "KIA",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2019,
       "variants": [
         "AWD",
@@ -402,7 +435,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "KIA",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2021,
       "variants": [
         "EX+"
@@ -414,7 +447,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Suzuki",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2022,
       "variants": [
         "GLX CVT"
@@ -438,7 +471,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Hyundai",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2020,
       "variants": [
         "AWD"
@@ -450,7 +483,7 @@
       "default_fuel": "Hybrid",
       "default_transmission": "Automatic",
       "make": "Honda",
-      "max_year": 2020,
+      "max_year": 2026,
       "min_year": 2014,
       "variants": [
         "Hybrid Z"
@@ -462,7 +495,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2020,
+      "max_year": 2026,
       "min_year": 2012,
       "variants": [
         "F 1.0"
@@ -474,7 +507,7 @@
       "default_fuel": "Petrol",
       "default_transmission": "Manual",
       "make": "Suzuki",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2014,
       "variants": [
         "VXL"
@@ -486,11 +519,266 @@
       "default_fuel": "Petrol",
       "default_transmission": "Automatic",
       "make": "Toyota",
-      "max_year": 2024,
+      "max_year": 2026,
       "min_year": 2020,
       "variants": [
         "ATIV 1.3 CVT",
         "ATIV X 1.5 CVT"
+      ]
+    },
+    "Oshan X7": {
+      "avg_price_lacs": 73.49,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Changan",
+      "max_year": 2026,
+      "min_year": 2022,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Tiggo 4 Pro": {
+      "avg_price_lacs": 48.42,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Chery",
+      "max_year": 2023,
+      "min_year": 2022,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Tiggo 8 Pro": {
+      "avg_price_lacs": 69.42,
+      "default_engine_cc": 1600,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Chery",
+      "max_year": 2024,
+      "min_year": 2022,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Glory 580": {
+      "avg_price_lacs": 41.15,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "DFSK",
+      "max_year": 2025,
+      "min_year": 2020,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Hijet": {
+      "avg_price_lacs": 15.77,
+      "default_engine_cc": 660,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Daihatsu",
+      "max_year": 2021,
+      "min_year": 2010,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Move": {
+      "avg_price_lacs": 29.75,
+      "default_engine_cc": 660,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Daihatsu",
+      "max_year": 2023,
+      "min_year": 2012,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "H6": {
+      "avg_price_lacs": 89.05,
+      "default_engine_cc": 1500,
+      "default_fuel": "Hybrid",
+      "default_transmission": "Automatic",
+      "make": "Haval",
+      "max_year": 2026,
+      "min_year": 2022,
+      "variants": [
+        "1.5T",
+        "2.0T AWD",
+        "HEV"
+      ]
+    },
+    "Jolion": {
+      "avg_price_lacs": 76.88,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Haval",
+      "max_year": 2026,
+      "min_year": 2021,
+      "variants": [
+        "1.5T",
+        "HEV"
+      ]
+    },
+    "HR-V": {
+      "avg_price_lacs": 65.28,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Honda",
+      "max_year": 2026,
+      "min_year": 2023,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "N Box": {
+      "avg_price_lacs": 32.05,
+      "default_engine_cc": 660,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Honda",
+      "max_year": 2024,
+      "min_year": 2013,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Sorento": {
+      "avg_price_lacs": 71.06,
+      "default_engine_cc": 2400,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "KIA",
+      "max_year": 2026,
+      "min_year": 2021,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "ZS": {
+      "avg_price_lacs": 44.72,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "MG",
+      "max_year": 2022,
+      "min_year": 2021,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Note": {
+      "avg_price_lacs": 46.87,
+      "default_engine_cc": 1200,
+      "default_fuel": "Hybrid",
+      "default_transmission": "Automatic",
+      "make": "Nissan",
+      "max_year": 2024,
+      "min_year": 2018,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Saga": {
+      "avg_price_lacs": 24.49,
+      "default_engine_cc": 1300,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Proton",
+      "max_year": 2024,
+      "min_year": 2021,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "X70": {
+      "avg_price_lacs": 57.0,
+      "default_engine_cc": 1500,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Proton",
+      "max_year": 2024,
+      "min_year": 2021,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "C-HR": {
+      "avg_price_lacs": 67.5,
+      "default_engine_cc": 1800,
+      "default_fuel": "Hybrid",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2021,
+      "min_year": 2017,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Corolla Cross": {
+      "avg_price_lacs": 80.04,
+      "default_engine_cc": 1800,
+      "default_fuel": "Hybrid",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2026,
+      "min_year": 2024,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Land Cruiser": {
+      "avg_price_lacs": 299.0,
+      "default_engine_cc": 4600,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2023,
+      "min_year": 2008,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Passo": {
+      "avg_price_lacs": 30.05,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2023,
+      "min_year": 2007,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Premio": {
+      "avg_price_lacs": 42.32,
+      "default_engine_cc": 1800,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2016,
+      "min_year": 2007,
+      "variants": [
+        "Standard"
+      ]
+    },
+    "Raize": {
+      "avg_price_lacs": 55.1,
+      "default_engine_cc": 1000,
+      "default_fuel": "Petrol",
+      "default_transmission": "Automatic",
+      "make": "Toyota",
+      "max_year": 2025,
+      "min_year": 2020,
+      "variants": [
+        "Standard"
       ]
     }
   },

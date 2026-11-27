@@ -307,12 +307,40 @@ def normalize_body_type(raw_body, model_name=None):
 
     return "Sedan"
 
+MODEL_DEFAULT_CC = {
+    "alto": 660, "mira": 660, "move": 660, "hijet": 660, "every": 660,
+    "n box": 660, "n one": 660, "n wgn": 660, "dayz": 660, "clipper": 660,
+    "mehran": 800, "bolan": 800, "ravi": 800, "cuore": 850, "coure": 850,
+    "cultus": 1000, "wagon r": 1000, "picanto": 1000, "vitz": 1000,
+    "passo": 1000, "raize": 1000, "karvaan": 1000, "cast": 660, "taft": 660,
+    "swift": 1200, "note": 1200, "yaris": 1300, "city": 1300, "saga": 1300,
+    "stonic": 1400, "alsvin": 1500, "oshan x7": 1500, "hs": 1500, "zs": 1500,
+    "jolion": 1500, "h6": 1500, "tiggo 4 pro": 1500, "vezel": 1500,
+    "br-v": 1500, "hr-v": 1500, "aqua": 1500, "x70": 1500, "glory 580": 1500,
+    "corolla": 1600, "tiggo 8 pro": 1600, "prius": 1800, "c-hr": 1800,
+    "corolla cross": 1800, "civic": 1800, "sportage": 2000, "tucson": 2000,
+    "elantra": 2000, "bj40 plus": 2000, "sorento": 2400, "sonata": 2500,
+    "camry": 2500, "fortuner": 2700, "prado": 2700, "hilux": 2800,
+    "land cruiser": 4600,
+}
+
+def get_default_engine_cc(model_name, year=2021):
+    m_lo = str(model_name or "").strip().lower()
+    if m_lo == "civic" and year >= 2022:
+        return 1500.0
+    if m_lo in MODEL_DEFAULT_CC:
+        return float(MODEL_DEFAULT_CC[m_lo])
+    for k, cc_val in MODEL_DEFAULT_CC.items():
+        if k in m_lo:
+            return float(cc_val)
+    return 1500.0
+
 def prepare_feature_dict(data):
     """
     Standardize and engineer features matching the trained pipeline schema.
     """
-    model = str(data.get("model", "Corolla")).strip()
-    make = str(data.get("make", "Toyota")).strip()
+    model = str(data.get("model", "Corolla")).strip() or "Corolla"
+    make = str(data.get("make", "Toyota")).strip() or "Toyota"
 
     # Dynamic make inference if omitted or generic
     if make.lower() in ("toyota", "", "none", "unknown"):
@@ -322,15 +350,26 @@ def prepare_feature_dict(data):
                 make = v[0]
                 break
 
-    variant = str(data.get("variant", "GLi")).strip()
-    year_val = data.get("year", 2018)
-    year = safe_int(year_val, 2018)
+    variant = str(data.get("variant", "Standard")).strip() or "Standard"
+    year_val = data.get("year", 2021)
+    year = safe_int(year_val, 2021)
     if year < 1980 or year > 2030:
-        year = 2018
+        year = 2021
     age = max(0, 2026 - year)
-    mileage_km = safe_float(data.get("mileage_km", data.get("mileage", 50000)), 50000.0)
-    registered_city = str(data.get("registered_city", data.get("city", "Lahore"))).strip()
-    engine_cc = safe_float(data.get("engine_cc", data.get("engine_capacity_cc", 1300)), 1300.0)
+
+    default_km = float(max(6000, age * 13500))
+    raw_km = data.get("mileage_km", data.get("mileage", None))
+    mileage_km = safe_float(raw_km, default_km)
+    if mileage_km <= 0:
+        mileage_km = default_km
+
+    registered_city = str(data.get("registered_city", data.get("city", "Lahore"))).strip() or "Lahore"
+
+    default_cc = get_default_engine_cc(model, year)
+    raw_cc = data.get("engine_cc", data.get("engine_capacity_cc", None))
+    engine_cc = safe_float(raw_cc, default_cc)
+    if engine_cc <= 0:
+        engine_cc = default_cc
     transmission = str(data.get("transmission", "Automatic")).strip()
     fuel_type = str(data.get("fuel_type", "Petrol")).strip()
     seals_intact = safe_int(data.get("seals_intact", 1), 1)
@@ -1115,8 +1154,8 @@ def get_listings():
     make_param = request.args.get("make", "all").strip()
     q_param = request.args.get("q", "").strip()
     sort_param = request.args.get("sort", "default").strip()
-    limit = min(int(request.args.get("limit", 12)), 50)
-    offset = int(request.args.get("offset", 0))
+    limit = min(max(1, safe_int(request.args.get("limit", 12), 12)), 50)
+    offset = max(0, safe_int(request.args.get("offset", 0), 0))
 
     base_q = q_param or (make_param if make_param.lower() != "all" else "used cars")
     search_query = f"{base_q} {city_filter}".strip() if city_filter != "all" else base_q
@@ -1348,9 +1387,9 @@ def similar_listings():
     Retrieves records from the preloaded listings dataframe matching the criteria
     and returns a curated subset with relevant fields and guaranteed live URLs.
     """
-    make = request.args.get("make", "Toyota").strip()
-    model = request.args.get("model", "Corolla").strip()
-    year = int(request.args.get("year", 2018))
+    make = request.args.get("make", "Toyota").strip() or "Toyota"
+    model = request.args.get("model", "Corolla").strip() or "Corolla"
+    year = safe_int(request.args.get("year", 2021), 2021)
 
     if listings_df is None or listings_df.empty:
         return jsonify({"error": "Listings data unavailable"}), 500
@@ -1533,9 +1572,19 @@ def scrape_pakwheels_listing(url):
                     make = m
                     break
 
+        # Guard against synthetic/redirected PakWheels ad IDs whose H1 contradicts the URL slug
+        slug_check = url.split('/')[-1].lower()
+        slug_mk, slug_md = None, None
+        for k, v in MODEL_KNOWLEDGE_BASE.items():
+            if re.search(rf'(?:^|[-_]){re.escape(k)}(?:[-_]|$)', slug_check):
+                slug_mk, slug_md = v[0], v[1]
+                break
+        if slug_md and slug_md.lower() not in title_lower and (slug_mk and slug_mk.lower() not in title_lower):
+            return None
+
         # Fallback to URL slug parsing
         if not make or not model:
-            slug = url.split('/')[-1].lower()
+            slug = slug_check
             for k, v in MODEL_KNOWLEDGE_BASE.items():
                 if k in slug:
                     model = v[1]
@@ -1549,7 +1598,10 @@ def scrape_pakwheels_listing(url):
                         break
 
         make = make or "Toyota"
-        model = model or "Corolla"
+        if not model:
+            # Extract word following make in title if model is unlisted, rather than cross-make Corolla
+            m_after = re.search(rf"\b{re.escape(make)}\s+([A-Za-z0-9\-]+)", title, re.I)
+            model = m_after.group(1).title() if m_after else ("Corolla" if make.lower() == "toyota" else "Standard")
 
         # 6. Normalize Body Type and Variant
         body_type = normalize_body_type(raw_body, model)
@@ -1625,7 +1677,7 @@ def scrape_olx_listing(url):
     try:
         from curl_cffi import requests as cffi_requests
         from bs4 import BeautifulSoup
-        resp = cffi_requests.get(url, impersonate="chrome124", timeout=12)
+        resp = cffi_requests.get(url, impersonate="chrome124", timeout=3.5)
         if resp.status_code != 200:
             return None
         soup = BeautifulSoup(resp.content, "html.parser")
@@ -2165,9 +2217,9 @@ def market_intelligence_search():
 
         make_val = str(data.get("make", "")).strip()
         model_val = str(data.get("model", "")).strip()
-        variant_val = str(data.get("variant", "Standard")).strip()
-        year_val = int(data.get("year", 0))
-        city_val = str(data.get("city", "All")).strip()
+        variant_val = str(data.get("variant", "Standard")).strip() or "Standard"
+        year_val = safe_int(data.get("year", 0), 0)
+        city_val = str(data.get("city", "All")).strip() or "All"
 
         # Parse query string if provided
         if query_str and (not make_val or not model_val):

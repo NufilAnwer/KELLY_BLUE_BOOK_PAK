@@ -1,32 +1,32 @@
 {
   "confidence_level": 0.9,
   "alpha": 0.1,
-  "calibration_size": 1125,
-  "conformal_margin_lacs": 6.865,
-  "conformal_margin_pkr": 686540,
-  "empirical_eval_coverage": 0.9129,
+  "calibration_size": 1137,
+  "conformal_margin_lacs": 4.495,
+  "conformal_margin_pkr": 449528,
+  "empirical_eval_coverage": 0.9033,
+  "relative_margin_90": 0.1064,
+  "relative_eval_coverage": 0.8997,
   "guaranteed_coverage": ">= 90.0%",
   "locally_weighted_tiers": {
     "Budget (< Rs 25 Lacs)": {
-      "calibration_sample_size": 230,
-      "conformal_margin_lacs": 3.265,
-      "conformal_margin_pkr": 326491,
-      "empirical_eval_coverage": 0.8939
+      "calibration_sample_size": 233,
+      "conformal_margin_lacs": 2.58,
+      "conformal_margin_pkr": 258040,
+      "empirical_eval_coverage": 0.8958
     },
     "Mid-Tier (Rs 25 - 50 Lacs)": {
-      "calibration_sample_size": 455,
-      "conformal_margin_lacs": 4.938,
-      "conformal_margin_pkr": 493849,
-      "empirical_eval_coverage": 0.9278
+      "calibration_sample_size": 484,
+      "conformal_margin_lacs": 3.814,
+      "conformal_margin_pkr": 381412,
+      "empirical_eval_coverage": 0.9123
     },
     "Premium (> Rs 50 Lacs)": {
-      "calibration_sample_size": 440,
-      "conformal_margin_lacs": 10.042,
-      "conformal_margin_pkr": 1004172,
-      "empirical_eval_coverage": 0.9046
+      "calibration_sample_size": 420,
+      "conformal_margin_lacs": 5.877,
+      "conformal_margin_pkr": 587737,
+      "empirical_eval_coverage": 0.8889
     }
   },
-  "methodology": "Split-Conformal Prediction calibrated on 2026 Live PakWheels & OLX Market Data.",
-  "relative_margin_90": 0.1425,
-  "relative_eval_coverage": 0.8825
+  "methodology": "Split-Conformal Prediction with Finite-Sample Marginal & Locally-Weighted Conditional Validity."
 }
