@@ -303,48 +303,91 @@
     "Sedan",
     "Van"
   ],
+  "panel_options": [
+    "genuine",
+    "touchup_no_putty",
+    "touchup_with_putty",
+    "replaced"
+  ],
+  "panels": [
+    "bonnet",
+    "roof",
+    "trunk",
+    "front_left_door",
+    "front_right_door",
+    "rear_left_door",
+    "rear_right_door",
+    "front_left_fender",
+    "front_right_fender",
+    "rear_left_fender",
+    "rear_right_fender"
+  ],
   "benchmark": [
     {
       "Model": "Linear Regression",
-      "MAE_Lacs": 6.029,
-      "MAE_PKR": 602908,
-      "RMSE_Lacs": 12.057,
-      "R2_Score": 0.8882
+      "MAE_Lacs": 6.329,
+      "MAE_PKR": 632927,
+      "RMSE_Lacs": 13.624,
+      "R2_Score": 0.8659,
+      "Train_Time_Sec": 0.26
     },
     {
       "Model": "Ridge Regression",
-      "MAE_Lacs": 6.184,
-      "MAE_PKR": 618369,
-      "RMSE_Lacs": 11.439,
-      "R2_Score": 0.8994
+      "MAE_Lacs": 6.436,
+      "MAE_PKR": 643553,
+      "RMSE_Lacs": 12.931,
+      "R2_Score": 0.8792,
+      "Train_Time_Sec": 0.16
     },
     {
       "Model": "Decision Tree",
-      "MAE_Lacs": 4.634,
-      "MAE_PKR": 463402,
-      "RMSE_Lacs": 12.315,
-      "R2_Score": 0.8834
+      "MAE_Lacs": 4.852,
+      "MAE_PKR": 485184,
+      "RMSE_Lacs": 18.143,
+      "R2_Score": 0.7622,
+      "Train_Time_Sec": 0.21
     },
     {
       "Model": "Random Forest",
-      "MAE_Lacs": 3.215,
-      "MAE_PKR": 321453,
-      "RMSE_Lacs": 8.4,
-      "R2_Score": 0.9458
+      "MAE_Lacs": 3.508,
+      "MAE_PKR": 350830,
+      "RMSE_Lacs": 12.218,
+      "R2_Score": 0.8921,
+      "Train_Time_Sec": 2.67
     },
     {
       "Model": "Gradient Boosting",
-      "MAE_Lacs": 2.701,
-      "MAE_PKR": 270087,
-      "RMSE_Lacs": 7.198,
-      "R2_Score": 0.9602
+      "MAE_Lacs": 3.002,
+      "MAE_PKR": 300186,
+      "RMSE_Lacs": 11.044,
+      "R2_Score": 0.9119,
+      "Train_Time_Sec": 14.57
     },
     {
       "Model": "XGBoost Regressor",
-      "MAE_Lacs": 2.352,
-      "MAE_PKR": 235210,
-      "RMSE_Lacs": 5.975,
-      "R2_Score": 0.9725
+      "MAE_Lacs": 2.693,
+      "MAE_PKR": 269254,
+      "RMSE_Lacs": 8.734,
+      "R2_Score": 0.9449,
+      "Train_Time_Sec": 1.16
+    }
+  ],
+  "ablation": [
+    {
+      "Configuration": "Baseline (Vehicle Specs Only)",
+      "Features_Used": "Make, Model, Year, Mileage, Engine CC, Transmission, Fuel, City, Assembly, Body Type (10 features)",
+      "MAE_Lacs": 4.447,
+      "MAE_PKR": 444731,
+      "RMSE_Lacs": 9.72,
+      "R2_Score": 0.9317
+    },
+    {
+      "Configuration": "PakValuate Pro (Specs + 15-Panel Audit)",
+      "Features_Used": "All Vehicle Specs + 11 Panel Conditions + Damaged/Putty/Replaced Counts + Seals + Accidental (28 features)",
+      "MAE_Lacs": 2.693,
+      "MAE_PKR": 269254,
+      "RMSE_Lacs": 8.734,
+      "R2_Score": 0.9449
     }
   ]
 }

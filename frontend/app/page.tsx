@@ -6,6 +6,7 @@ import { TenStepWizard } from '../components/TenStepWizard';
 import { ValuationWizard } from '../components/ValuationWizard';
 import { VehicleComparison } from '../components/VehicleComparison';
 import { MarketIntelligence } from '../components/MarketIntelligence';
+import { ResearchIntelligence } from '../components/ResearchIntelligence';
 import { LiveMarketplace } from '../components/LiveMarketplace';
 
 export default function Page() {
@@ -36,6 +37,9 @@ export default function Page() {
           </a>
           <a href="#compare-section" className="hover:text-[#1d1d1f] transition-colors">
             Compare Models
+          </a>
+          <a href="#research-intelligence" className="hover:text-[#1d1d1f] transition-colors">
+            ML Research
           </a>
           <a href="#live-marketplace" className="hover:text-[#1d1d1f] transition-colors">
             Classifieds
@@ -90,6 +94,9 @@ export default function Page() {
 
         {/* Model Comparison */}
         <VehicleComparison />
+
+        {/* Applied ML & Data Science Research Intelligence */}
+        <ResearchIntelligence />
 
         {/* Live Marketplace */}
         <LiveMarketplace />

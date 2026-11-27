@@ -4,6 +4,7 @@ __pycache__/
 venv/
 .ipynb_checkpoints/
 .DS_Store
+catboost_info/
 
 # Node / Next.js
 frontend/node_modules/

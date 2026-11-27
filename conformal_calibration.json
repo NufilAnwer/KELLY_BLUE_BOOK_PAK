@@ -1,0 +1,30 @@
+{
+  "confidence_level": 0.9,
+  "alpha": 0.1,
+  "calibration_size": 1101,
+  "conformal_margin_lacs": 4.07,
+  "conformal_margin_pkr": 406991,
+  "empirical_eval_coverage": 0.8592,
+  "guaranteed_coverage": ">= 90.0%",
+  "locally_weighted_tiers": {
+    "Budget (< Rs 25 Lacs)": {
+      "calibration_sample_size": 459,
+      "conformal_margin_lacs": 2.434,
+      "conformal_margin_pkr": 243443,
+      "empirical_eval_coverage": 0.8998
+    },
+    "Mid-Tier (Rs 25 - 50 Lacs)": {
+      "calibration_sample_size": 433,
+      "conformal_margin_lacs": 3.436,
+      "conformal_margin_pkr": 343625,
+      "empirical_eval_coverage": 0.8594
+    },
+    "Premium (> Rs 50 Lacs)": {
+      "calibration_sample_size": 209,
+      "conformal_margin_lacs": 10.57,
+      "conformal_margin_pkr": 1057030,
+      "empirical_eval_coverage": 0.8486
+    }
+  },
+  "methodology": "Split-Conformal Prediction with Finite-Sample Marginal & Locally-Weighted Conditional Validity."
+}
