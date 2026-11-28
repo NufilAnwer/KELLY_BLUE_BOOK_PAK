@@ -1,3 +1,0 @@
-Configuration,Features_Count,Features_Used,MAE_Lacs,MAE_PKR,RMSE_Lacs,R2_Score
-Model A: Vehicle Specifications Only (Without Panels),12,"Make, Model, Year, Mileage, Engine CC, Transmission, Fuel, City, Assembly, Body Type",4.245,424539,6.971,0.96
-Model B: PakValuate Full Intelligence (Specs + 15-Panel Audit),32,All Vehicle Specs + 11 Panel Conditions + Damaged/Putty/Replaced Counts + Structural Penalties,3.08,308021,5.353,0.9764

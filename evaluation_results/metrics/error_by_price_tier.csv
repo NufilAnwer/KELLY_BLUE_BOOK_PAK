@@ -1,4 +1,0 @@
-price_tier,sample_size,mae_model_a_pkr,mae_model_b_pkr,mae_reduction_pct
-Budget (< Rs 25 Lacs),477,198583,148548,25.2
-Mid-Tier (Rs 25 - 50 Lacs),936,316800,228244,27.95
-Premium (> Rs 50 Lacs),861,666845,483095,27.56
