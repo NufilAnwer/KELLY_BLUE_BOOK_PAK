@@ -24,51 +24,28 @@ import xgboost as xgb
 # Path Resolution & Live Scraper Imports (Root + Backend Compatible)
 # ---------------------------------------------------------------------------
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PROJECT_ROOT = BASE_DIR
-while not os.path.exists(os.path.join(PROJECT_ROOT, "requirements.txt")) and os.path.dirname(PROJECT_ROOT) != PROJECT_ROOT:
-    PROJECT_ROOT = os.path.dirname(PROJECT_ROOT)
-
-for _rel_sys in ("phase1", ""):
-    _cand_sys = os.path.normpath(os.path.join(PROJECT_ROOT, _rel_sys))
-    if os.path.isdir(_cand_sys) and _cand_sys not in sys.path:
-        sys.path.insert(0, _cand_sys)
+PROJECT_ROOT = (
+    os.path.abspath(os.path.join(BASE_DIR, ".."))
+    if os.path.basename(BASE_DIR).lower() == "backend"
+    else BASE_DIR
+)
+if PROJECT_ROOT not in sys.path:
+    sys.path.insert(0, PROJECT_ROOT)
 
 from scrapers.pakwheels_scraper import PakWheelsScraper
 from scrapers.olx_scraper import OLXScraper
 
-SEARCH_DIRS = [
-    BASE_DIR,
-    os.path.join(PROJECT_ROOT, "website", "backend"),
-    os.path.join(PROJECT_ROOT, "phase2", "models"),
-    os.path.join(PROJECT_ROOT, "phase2", "evaluation"),
-    os.path.join(PROJECT_ROOT, "phase1", "data"),
-    os.path.join(PROJECT_ROOT, "phase2", "visualizations"),
-    os.path.join(PROJECT_ROOT, "phase1", "visualizations"),
-    PROJECT_ROOT,
-]
-
 def find_file(filename):
-    for d in SEARCH_DIRS:
+    for d in (BASE_DIR, PROJECT_ROOT):
         candidate = os.path.join(d, filename)
         if os.path.exists(candidate):
             return candidate
     return os.path.join(PROJECT_ROOT, filename)
 
-_static_dir = (
-    os.path.join(PROJECT_ROOT, "website", "static")
-    if os.path.isdir(os.path.join(PROJECT_ROOT, "website", "static"))
-    else os.path.join(PROJECT_ROOT, "static")
-)
-_template_dir = (
-    os.path.join(PROJECT_ROOT, "website", "templates")
-    if os.path.isdir(os.path.join(PROJECT_ROOT, "website", "templates"))
-    else os.path.join(PROJECT_ROOT, "templates")
-)
-
 app = Flask(
     __name__,
-    static_folder=_static_dir,
-    template_folder=_template_dir,
+    static_folder=os.path.join(PROJECT_ROOT, "static"),
+    template_folder=os.path.join(PROJECT_ROOT, "templates"),
 )
 CORS(app)
 
@@ -669,14 +646,7 @@ def index():
 
 @app.route("/visualizations/<path:filename>")
 def serve_visualization(filename):
-    for vdir in (
-        os.path.join(PROJECT_ROOT, "phase2", "visualizations"),
-        os.path.join(PROJECT_ROOT, "phase1", "visualizations"),
-        os.path.join(PROJECT_ROOT, "visualizations"),
-    ):
-        if os.path.exists(os.path.join(vdir, filename)):
-            return send_from_directory(vdir, filename)
-    return jsonify({"error": "Visualization not found"}), 404
+    return send_from_directory(os.path.join(PROJECT_ROOT, "visualizations"), filename)
 
 # ---------------------------------------------------------
 # REST API Endpoints

@@ -1,0 +1,16 @@
+{
+  "pakwheels_subsample": {
+    "count": 7434,
+    "mae_lacs": 2.029,
+    "mae_pkr": 202909,
+    "r2_score": 0.9931
+  },
+  "olx_subsample": {
+    "count": 3934,
+    "mae_lacs": 2.016,
+    "mae_pkr": 201619,
+    "r2_score": 0.9933
+  },
+  "generalization_gap_pct": 0.64,
+  "conclusion": "Pipeline demonstrates high domain consistency across both PakWheels and OLX listings."
+}

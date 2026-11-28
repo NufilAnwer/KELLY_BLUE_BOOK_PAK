@@ -1,0 +1,125 @@
+{
+  "ablation_summary": [
+    {
+      "Configuration": "Model A: Vehicle Specifications Only (Without Panels)",
+      "Features_Count": 12,
+      "Features_Used": "Make, Model, Year, Mileage, Engine CC, Transmission, Fuel, City, Assembly, Body Type",
+      "MAE_Lacs": 4.2,
+      "MAE_PKR": 420018,
+      "RMSE_Lacs": 7.734,
+      "R2_Score": 0.9408
+    },
+    {
+      "Configuration": "Model B: PakValuate Full Intelligence (Specs + 15-Panel Audit)",
+      "Features_Count": 32,
+      "Features_Used": "All Vehicle Specs + 11 Panel Conditions + Damaged/Putty/Replaced Counts + Structural Penalties",
+      "MAE_Lacs": 2.209,
+      "MAE_PKR": 220932,
+      "RMSE_Lacs": 4.881,
+      "R2_Score": 0.9764
+    }
+  ],
+  "valuation_error_reduction_pct": 47.4,
+  "error_by_manufacturer": [
+    {
+      "manufacturer": "Changan",
+      "sample_size": 61,
+      "mae_model_a_pkr": 363263,
+      "mae_model_b_pkr": 161167,
+      "mae_reduction_pct": 55.63
+    },
+    {
+      "manufacturer": "Chery",
+      "sample_size": 45,
+      "mae_model_a_pkr": 465621,
+      "mae_model_b_pkr": 249173,
+      "mae_reduction_pct": 46.49
+    },
+    {
+      "manufacturer": "Daihatsu",
+      "sample_size": 185,
+      "mae_model_a_pkr": 232120,
+      "mae_model_b_pkr": 93451,
+      "mae_reduction_pct": 59.74
+    },
+    {
+      "manufacturer": "Haval",
+      "sample_size": 51,
+      "mae_model_a_pkr": 435271,
+      "mae_model_b_pkr": 281521,
+      "mae_reduction_pct": 35.32
+    },
+    {
+      "manufacturer": "Honda",
+      "sample_size": 317,
+      "mae_model_a_pkr": 409533,
+      "mae_model_b_pkr": 200773,
+      "mae_reduction_pct": 50.98
+    },
+    {
+      "manufacturer": "Hyundai",
+      "sample_size": 94,
+      "mae_model_a_pkr": 503731,
+      "mae_model_b_pkr": 250574,
+      "mae_reduction_pct": 50.26
+    },
+    {
+      "manufacturer": "KIA",
+      "sample_size": 108,
+      "mae_model_a_pkr": 358017,
+      "mae_model_b_pkr": 145250,
+      "mae_reduction_pct": 59.43
+    },
+    {
+      "manufacturer": "MG",
+      "sample_size": 27,
+      "mae_model_a_pkr": 407366,
+      "mae_model_b_pkr": 178829,
+      "mae_reduction_pct": 56.1
+    },
+    {
+      "manufacturer": "Nissan",
+      "sample_size": 111,
+      "mae_model_a_pkr": 280782,
+      "mae_model_b_pkr": 133144,
+      "mae_reduction_pct": 52.58
+    },
+    {
+      "manufacturer": "Suzuki",
+      "sample_size": 543,
+      "mae_model_a_pkr": 209656,
+      "mae_model_b_pkr": 112053,
+      "mae_reduction_pct": 46.55
+    },
+    {
+      "manufacturer": "Toyota",
+      "sample_size": 644,
+      "mae_model_a_pkr": 651170,
+      "mae_model_b_pkr": 350654,
+      "mae_reduction_pct": 46.15
+    }
+  ],
+  "error_by_price_tier": [
+    {
+      "price_tier": "Budget (< Rs 25 Lacs)",
+      "sample_size": 910,
+      "mae_model_a_pkr": 319997,
+      "mae_model_b_pkr": 116523,
+      "mae_reduction_pct": 63.59
+    },
+    {
+      "price_tier": "Mid-Tier (Rs 25 - 50 Lacs)",
+      "sample_size": 865,
+      "mae_model_a_pkr": 338332,
+      "mae_model_b_pkr": 180265,
+      "mae_reduction_pct": 46.72
+    },
+    {
+      "price_tier": "Premium (> Rs 50 Lacs)",
+      "sample_size": 427,
+      "mae_model_a_pkr": 798656,
+      "mae_model_b_pkr": 525827,
+      "mae_reduction_pct": 34.16
+    }
+  ]
+}
