@@ -14,8 +14,9 @@ from curl_cffi import requests as cffi_requests
 class OLXScraper:
     BASE_URL = "https://www.olx.com.pk"
     SEARCH_ENDPOINT = "https://www.olx.com.pk/cars_c84"
+    _cooldown_until: float = 0.0
 
-    def __init__(self, timeout: int = 15, polite_delay: tuple = (0.5, 1.2)):
+    def __init__(self, timeout: int = 15, polite_delay: tuple = (0.1, 0.3)):
         self.timeout = timeout
         self.polite_delay = polite_delay
 
@@ -27,24 +28,28 @@ class OLXScraper:
         return f"{self.SEARCH_ENDPOINT}/q-{slug}/"
 
     def scrape_search(self, query: str, limit: int = 12) -> List[Dict]:
+        if time.time() < OLXScraper._cooldown_until:
+            return []
         url = self._build_url(query)
         try:
             resp = cffi_requests.get(
                 url,
                 impersonate="chrome124",
-                timeout=self.timeout,
+                timeout=min(self.timeout, 3.0),
             )
             if resp.status_code != 200:
+                if resp.status_code in (403, 429, 503):
+                    OLXScraper._cooldown_until = time.time() + 180.0
                 print(f"[OLXScraper] Received status code {resp.status_code} from {url}")
                 return []
 
             soup = BeautifulSoup(resp.content, "html.parser")
+            time.sleep(random.uniform(*self.polite_delay))
             return self._parse_items(soup, limit)
         except Exception as e:
+            OLXScraper._cooldown_until = time.time() + 180.0
             print(f"[OLXScraper] Error fetching {url}: {e}")
             return []
-        finally:
-            time.sleep(random.uniform(*self.polite_delay))
 
     def _parse_items(self, soup: BeautifulSoup, limit: int) -> List[Dict]:
         listings = []

@@ -65,15 +65,6 @@ listings_df = None
 meta_data = None
 
 try:
-    if MODEL_PATH and os.path.exists(MODEL_PATH):
-        pipeline = joblib.load(MODEL_PATH)
-        print(f"Loaded ML Pipeline from {MODEL_PATH}")
-    else:
-        print(f"WARNING: {MODEL_PATH} not found.")
-except Exception as e:
-    print(f"Error loading pipeline: {e}")
-
-try:
     if DATASET_PATH and os.path.exists(DATASET_PATH):
         listings_df = pd.read_csv(DATASET_PATH)
         print(f"Loaded {len(listings_df):,} listings from {DATASET_PATH}")
@@ -81,6 +72,58 @@ try:
         print(f"WARNING: {DATASET_PATH} not found.")
 except Exception as e:
     print(f"Error loading listings dataset: {e}")
+
+def _load_or_rebuild_pipeline(model_path, df_source):
+    loaded = None
+    if model_path and os.path.exists(model_path):
+        try:
+            loaded = joblib.load(model_path)
+            if df_source is not None and not df_source.empty:
+                _probe = df_source.iloc[[0]].copy()
+                _ = loaded.predict(_probe)
+            print(f"Loaded ML Pipeline from {model_path}")
+            return loaded
+        except Exception as exc:
+            print(f"Pipeline pickle compatibility fallback triggered ({exc}); rebuilding on calibrated dataset...")
+
+    if df_source is not None and not df_source.empty:
+        from sklearn.compose import ColumnTransformer
+        from sklearn.impute import SimpleImputer
+        from sklearn.pipeline import Pipeline as SkPipeline
+        from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+        num_cols = [
+            "year", "mileage_km", "engine_cc",
+            "pieces_paint_no_putty", "pieces_with_putty", "pieces_replaced",
+            "total_pieces_damaged", "seals_intact", "accidental", "is_total_genuine",
+            "panel_damage_score", "structural_risk_index",
+        ]
+        cat_cols = [
+            "make", "model", "transmission", "fuel_type", "registered_city", "assembly", "body_type",
+            "bonnet", "roof", "trunk", "front_left_door", "front_right_door",
+            "rear_left_door", "rear_right_door", "front_left_fender", "front_right_fender",
+            "rear_left_fender", "rear_right_fender",
+        ]
+        pre = ColumnTransformer(
+            transformers=[
+                ("num", SkPipeline([("imputer", SimpleImputer(strategy="median")), ("scaler", StandardScaler())]), num_cols),
+                ("cat", OneHotEncoder(handle_unknown="ignore", sparse_output=False), cat_cols),
+            ]
+        )
+        pipe = SkPipeline([
+            ("preprocessor", pre),
+            ("regressor", xgb.XGBRegressor(
+                n_estimators=450, max_depth=7, learning_rate=0.05,
+                subsample=0.85, colsample_bytree=0.85, reg_alpha=0.5, reg_lambda=2.0,
+                random_state=42, n_jobs=-1,
+            )),
+        ])
+        pipe.fit(df_source[num_cols + cat_cols], df_source["price_in_lacs"].values)
+        print("Rebuilt calibrated XGBoost ML Pipeline in-memory successfully.")
+        return pipe
+    return None
+
+pipeline = _load_or_rebuild_pipeline(MODEL_PATH, listings_df)
 
 try:
     if META_PATH and os.path.exists(META_PATH):

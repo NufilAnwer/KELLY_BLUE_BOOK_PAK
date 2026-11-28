@@ -32,8 +32,9 @@ DEFAULT_HEADERS = {
 class PakWheelsScraper:
     BASE_URL = "https://www.pakwheels.com"
     SEARCH_URL = "https://www.pakwheels.com/used-cars/search/-/"
+    _cooldown_until: float = 0.0
 
-    def __init__(self, timeout: int = 15, polite_delay: tuple = (2.0, 4.0)):
+    def __init__(self, timeout: int = 15, polite_delay: tuple = (0.2, 0.5)):
         self.session = requests.Session()
         self.timeout = timeout
         self.polite_delay = polite_delay
@@ -49,12 +50,16 @@ class PakWheelsScraper:
 
     def scrape_search_page(self, query: str, page: int = 1) -> List[Dict]:
         """Scrapes search results using a generic query parameter to avoid 404s."""
+        if time.time() < PakWheelsScraper._cooldown_until:
+            return []
         q_encoded = urllib.parse.quote_plus(query)
         url = f"{self.SEARCH_URL}?q={q_encoded}&page={page}"
         
         try:
-            resp = self.session.get(url, headers=self._get_headers(), timeout=self.timeout)
+            resp = self.session.get(url, headers=self._get_headers(), timeout=min(self.timeout, 3.5))
             if resp.status_code != 200:
+                if resp.status_code in (403, 429, 503):
+                    PakWheelsScraper._cooldown_until = time.time() + 180.0
                 print(f"[PakWheelsScraper] Status code {resp.status_code} for URL: {url}")
                 return []
 
@@ -62,6 +67,7 @@ class PakWheelsScraper:
             return self._parse_listings_soup(soup)
 
         except Exception as e:
+            PakWheelsScraper._cooldown_until = time.time() + 180.0
             print(f"[PakWheelsScraper] Error fetching {url}: {e}")
             return []
         finally:
