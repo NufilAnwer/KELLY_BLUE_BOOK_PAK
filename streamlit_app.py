@@ -4,8 +4,10 @@ Serves the compiled Next.js UI edge-to-edge via a Streamlit Custom Component and
 routes all /api/* calls directly to the production Flask backend (`app.py`) in-memory.
 """
 
+import math
 import os
 from collections import OrderedDict
+import numpy as np
 import streamlit as st
 import streamlit.components.v1 as components
 
@@ -69,6 +71,26 @@ _pakvaluate_component = components.declare_component(
 )
 
 
+def _sanitize_json(obj):
+    """Guarantees strict JSON compliance (no NaN/Inf or numpy scalar types) for Streamlit marshalling."""
+    if obj is None or isinstance(obj, (str, bool, int)):
+        return obj
+    if isinstance(obj, float):
+        return 0.0 if (math.isnan(obj) or math.isinf(obj)) else obj
+    if isinstance(obj, np.integer):
+        return int(obj)
+    if isinstance(obj, np.floating):
+        v = float(obj)
+        return 0.0 if (math.isnan(v) or math.isinf(v)) else v
+    if isinstance(obj, np.bool_):
+        return bool(obj)
+    if isinstance(obj, dict):
+        return {str(k): _sanitize_json(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize_json(v) for v in obj]
+    return str(obj)
+
+
 @st.cache_resource(show_spinner=False)
 def get_backend_and_preload():
     import app as backend_module
@@ -82,23 +104,29 @@ def get_backend_and_preload():
     preload_data = {}
     with flask_app.test_client() as client:
         for path in preload_paths:
-            resp = client.get(path)
-            if resp.status_code == 200:
-                preload_data[path] = resp.get_json(silent=True) or {}
+            try:
+                resp = client.get(path)
+                if resp.status_code == 200:
+                    preload_data[path] = _sanitize_json(resp.get_json(silent=True) or {})
+            except Exception as exc:
+                print(f"[Preload warning] {path}: {exc}")
     return flask_app, preload_data
 
 
 def dispatch_api_request(flask_app, method: str, path: str, body):
     method = (method or "GET").upper()
-    with flask_app.test_client() as client:
-        if method in ("POST", "PUT", "PATCH"):
-            resp = client.open(path, method=method, json=body if body is not None else {})
-        else:
-            resp = client.open(path, method=method)
-        payload = resp.get_json(silent=True)
-        if payload is None:
-            payload = {"raw": resp.get_data(as_text=True)}
-        return {"status": int(resp.status_code), "body": payload}
+    try:
+        with flask_app.test_client() as client:
+            if method in ("POST", "PUT", "PATCH"):
+                resp = client.open(path, method=method, json=body if body is not None else {})
+            else:
+                resp = client.open(path, method=method)
+            payload = resp.get_json(silent=True)
+            if payload is None:
+                payload = {"raw": resp.get_data(as_text=True)}
+            return {"status": int(resp.status_code), "body": _sanitize_json(payload)}
+    except Exception as exc:
+        return {"status": 500, "body": {"error": str(exc)}}
 
 
 def main():

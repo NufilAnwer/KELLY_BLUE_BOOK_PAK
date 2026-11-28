@@ -1,9 +1,12 @@
 """
 Builds the exact Next.js localhost:3000 frontend into a self-contained
 Streamlit Custom Component directory (`streamlit_frontend/`) with:
-  1. Relative asset paths (`./_next/...`) so Streamlit Cloud subpaths work 100%.
-  2. Bidirectional `window.fetch` -> Streamlit -> Flask `test_client()` RPC bridge.
-  3. Automatic `/api/proxy?url=...` image unwrapping with `referrerPolicy="no-referrer"`.
+  1. Inline <base href="..."> + history.replaceState(..., "/") BEFORE Next.js boots
+     so Next.js 14 App Router hydrates "/" cleanly instead of 404ing on Streamlit Cloud's
+     `/~/+/component/streamlit_app.pakvaluate_pro/index.html` subpath!
+  2. Relative asset paths (`./_next/...`) so Streamlit Cloud subpaths work 100%.
+  3. Bidirectional `window.fetch` -> Streamlit -> Flask `test_client()` RPC bridge.
+  4. Automatic `/api/proxy?url=...` image unwrapping with `referrerPolicy="no-referrer"`.
 Leaves `frontend/` completely intact for normal `npm run dev` on localhost:3000.
 """
 
@@ -11,7 +14,6 @@ import glob
 import os
 import shutil
 import subprocess
-import sys
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 FRONTEND_DIR = os.path.join(ROOT_DIR, "frontend")
@@ -24,6 +26,24 @@ API_BACKUP_DIR = os.path.join(ROOT_DIR, "_tmp_next_api_backup")
 BRIDGE_JS = r"""(function () {
   if (window.__PAKVALUATE_STREAMLIT_BRIDGE__) return;
   window.__PAKVALUATE_STREAMLIT_BRIDGE__ = true;
+
+  // -------------------------------------------------------------------------
+  // 0. Anchor <base href> to component folder & normalize pathname to "/"
+  //    BEFORE Next.js App Router boots (prevents subpath 404 on Streamlit Cloud!)
+  // -------------------------------------------------------------------------
+  try {
+    var loc = window.location;
+    var slashIdx = loc.pathname.lastIndexOf("/");
+    var compDir = slashIdx >= 0 ? loc.pathname.slice(0, slashIdx + 1) : "/";
+    var baseEl = document.createElement("base");
+    baseEl.href = loc.origin + compDir;
+    if (document.head) {
+      document.head.insertBefore(baseEl, document.head.firstChild);
+    }
+    if (loc.pathname !== "/" || loc.search !== "") {
+      window.history.replaceState(window.history.state, "", "/");
+    }
+  } catch (e) {}
 
   // -------------------------------------------------------------------------
   // 1. Unwrap /api/proxy?url=... images directly to remote CDN with no-referrer
@@ -155,7 +175,7 @@ BRIDGE_JS = r"""(function () {
   var preloadCache = {};
   var isReady = false;
   var readyResolvers = [];
-  var pendingMap = {}; // reqId -> { payload, resolve, reject, timer }
+  var pendingMap = {};
   var rpcNonce = 0;
   var reqCounter = 0;
   var flushTimer = null;
@@ -220,13 +240,11 @@ BRIDGE_JS = r"""(function () {
       }
     }
 
-    // If any requests are still pending (e.g. arrived mid-flight), re-flush once
     if (Object.keys(pendingMap).length > 0) {
       scheduleFlush();
     }
   });
 
-  // Handshake loop until Streamlit acknowledges with first render event
   sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
   syncHeight();
   var handshakeInterval = setInterval(function () {
@@ -356,30 +374,26 @@ def main():
         shutil.rmtree(OUT_DIR)
     shutil.move(RAW_EXPORT_DIR, OUT_DIR)
 
-    # Clean Next.js cache if created to keep disk lean
     next_cache = os.path.join(FRONTEND_DIR, ".next", "cache")
     if os.path.exists(next_cache):
         shutil.rmtree(next_cache, ignore_errors=True)
 
-    # Write streamlit-bridge.js
+    # Also keep standalone streamlit-bridge.js + inline it right at <head> start for zero-latency execution
     bridge_path = os.path.join(OUT_DIR, "streamlit-bridge.js")
     with open(bridge_path, "w", encoding="utf-8") as f:
         f.write(BRIDGE_JS)
 
-    print("[3/4] Rewriting /_next/ asset paths to relative paths for Streamlit Cloud...")
-    # 1. CSS files in _next/static/css/*.css: url(/_next/static/... -> url(../...
+    print("[3/4] Rewriting /_next/ asset paths & injecting inline Streamlit Router/RPC bridge...")
     for css_file in glob.glob(os.path.join(OUT_DIR, "_next", "static", "css", "*.css")):
         with open(css_file, "r", encoding="utf-8") as f:
             css_txt = f.read()
         css_txt = css_txt.replace("url(/_next/static/", "url(../")
         css_txt = css_txt.replace('url("/_next/static/', 'url("../')
         css_txt = css_txt.replace("url('/_next/static/", "url('../")
-        # Ensure full-height smooth scrolling inside iframe
         css_txt += "\nhtml, body { height: 100%; overflow-y: auto; overflow-x: hidden; }\n"
         with open(css_file, "w", encoding="utf-8") as f:
             f.write(css_txt)
 
-    # 2. JS files in _next/static/**/*.js: replace "/_next/" publicPath with "./_next/"
     for js_file in glob.glob(os.path.join(OUT_DIR, "_next", "**", "*.js"), recursive=True):
         with open(js_file, "r", encoding="utf-8") as f:
             js_txt = f.read()
@@ -389,15 +403,15 @@ def main():
             with open(js_file, "w", encoding="utf-8") as f:
                 f.write(js_txt)
 
-    # 3. HTML files (index.html, 404.html)
+    inline_tag = f"<head><script>{BRIDGE_JS}</script>"
     for html_file in glob.glob(os.path.join(OUT_DIR, "*.html")):
         with open(html_file, "r", encoding="utf-8") as f:
             html_txt = f.read()
         html_txt = html_txt.replace('"/_next/', '"./_next/')
         html_txt = html_txt.replace("'/_next/", "'./_next/")
         html_txt = html_txt.replace("\\\"/_next/", "\\\"./_next/")
-        if os.path.basename(html_file) == "index.html" and "streamlit-bridge.js" not in html_txt:
-            html_txt = html_txt.replace("<head>", '<head><script src="./streamlit-bridge.js"></script>', 1)
+        if os.path.basename(html_file) == "index.html" and "__PAKVALUATE_STREAMLIT_BRIDGE__" not in html_txt:
+            html_txt = html_txt.replace("<head>", inline_tag, 1)
         with open(html_file, "w", encoding="utf-8") as f:
             f.write(html_txt)
 

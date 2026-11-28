@@ -81,6 +81,10 @@ def _load_or_rebuild_pipeline(model_path, df_source):
             if df_source is not None and not df_source.empty:
                 _probe = df_source.iloc[[0]].copy()
                 _ = loaded.predict(_probe)
+                _Xt = loaded.named_steps["preprocessor"].transform(_probe)
+                if hasattr(_Xt, "toarray"):
+                    _Xt = _Xt.toarray()
+                _ = loaded.named_steps["regressor"].get_booster().predict(xgb.DMatrix(_Xt), pred_contribs=True)
             print(f"Loaded ML Pipeline from {model_path}")
             return loaded
         except Exception as exc:

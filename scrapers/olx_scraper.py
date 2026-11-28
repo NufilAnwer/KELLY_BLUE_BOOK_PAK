@@ -8,7 +8,12 @@ import random
 import re
 from typing import List, Dict
 from bs4 import BeautifulSoup
-from curl_cffi import requests as cffi_requests
+try:
+    from curl_cffi import requests as cffi_requests
+    _HAS_CFFI = True
+except ImportError:
+    import requests as cffi_requests
+    _HAS_CFFI = False
 
 
 class OLXScraper:
@@ -32,11 +37,12 @@ class OLXScraper:
             return []
         url = self._build_url(query)
         try:
-            resp = cffi_requests.get(
-                url,
-                impersonate="chrome124",
-                timeout=min(self.timeout, 3.0),
-            )
+            req_kwargs = {"timeout": min(self.timeout, 3.0)}
+            if _HAS_CFFI:
+                req_kwargs["impersonate"] = "chrome124"
+            else:
+                req_kwargs["headers"] = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/124.0.0.0 Safari/537.36"}
+            resp = cffi_requests.get(url, **req_kwargs)
             if resp.status_code != 200:
                 if resp.status_code in (403, 429, 503):
                     OLXScraper._cooldown_until = time.time() + 180.0

@@ -3,6 +3,24 @@
   window.__PAKVALUATE_STREAMLIT_BRIDGE__ = true;
 
   // -------------------------------------------------------------------------
+  // 0. Anchor <base href> to component folder & normalize pathname to "/"
+  //    BEFORE Next.js App Router boots (prevents subpath 404 on Streamlit Cloud!)
+  // -------------------------------------------------------------------------
+  try {
+    var loc = window.location;
+    var slashIdx = loc.pathname.lastIndexOf("/");
+    var compDir = slashIdx >= 0 ? loc.pathname.slice(0, slashIdx + 1) : "/";
+    var baseEl = document.createElement("base");
+    baseEl.href = loc.origin + compDir;
+    if (document.head) {
+      document.head.insertBefore(baseEl, document.head.firstChild);
+    }
+    if (loc.pathname !== "/" || loc.search !== "") {
+      window.history.replaceState(window.history.state, "", "/");
+    }
+  } catch (e) {}
+
+  // -------------------------------------------------------------------------
   // 1. Unwrap /api/proxy?url=... images directly to remote CDN with no-referrer
   // -------------------------------------------------------------------------
   function unwrapProxyUrl(val) {
@@ -132,7 +150,7 @@
   var preloadCache = {};
   var isReady = false;
   var readyResolvers = [];
-  var pendingMap = {}; // reqId -> { payload, resolve, reject, timer }
+  var pendingMap = {};
   var rpcNonce = 0;
   var reqCounter = 0;
   var flushTimer = null;
@@ -197,13 +215,11 @@
       }
     }
 
-    // If any requests are still pending (e.g. arrived mid-flight), re-flush once
     if (Object.keys(pendingMap).length > 0) {
       scheduleFlush();
     }
   });
 
-  // Handshake loop until Streamlit acknowledges with first render event
   sendToStreamlit("streamlit:componentReady", { apiVersion: 1 });
   syncHeight();
   var handshakeInterval = setInterval(function () {
