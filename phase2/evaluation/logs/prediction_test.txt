@@ -1,0 +1,3 @@
+Status: 500
+Response: {"error":"Feature shape mismatch, expected: 150, got 146"}
+

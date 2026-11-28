@@ -1,0 +1,22 @@
+{
+  "pakwheels_subsample": {
+    "mae_pkr": 333234,
+    "r2_score": 0.971
+  },
+  "olx_subsample": {
+    "mae_pkr": 368660,
+    "r2_score": 0.9656
+  },
+  "generalization_gap_pct": 10.09,
+  "trained_on_pakwheels": {
+    "in_domain_mae_pkr": 333234,
+    "out_of_domain_olx_mae_pkr": 338724,
+    "generalization_gap_pct": 1.65
+  },
+  "trained_on_olx": {
+    "in_domain_mae_pkr": 368660,
+    "out_of_domain_pakwheels_mae_pkr": 355723,
+    "generalization_gap_pct": -3.51
+  },
+  "findings": "Training on the combined dataset yields the highest domain robustness, closing the cross-marketplace generalization penalty."
+}

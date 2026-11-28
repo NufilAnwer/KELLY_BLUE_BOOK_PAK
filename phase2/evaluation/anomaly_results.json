@@ -1,0 +1,311 @@
+{
+  "total_listings_audited": 11008,
+  "anomalies_detected_count": 331,
+  "anomaly_rate_pct": 3.01,
+  "top_overpriced_listings": [
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "year": 2015,
+      "price_pkr": 4000000,
+      "mileage_km": 198000,
+      "registered_city": "Narowal",
+      "deviation_pct": 110.9,
+      "panel_damage_score": 18.0
+    },
+    {
+      "make": "Toyota",
+      "model": "Passo",
+      "year": 2022,
+      "price_pkr": 4250000,
+      "mileage_km": 40961,
+      "registered_city": "Islamabad",
+      "deviation_pct": 97.8,
+      "panel_damage_score": 7.0
+    },
+    {
+      "make": "Honda",
+      "model": "City",
+      "year": 2022,
+      "price_pkr": 4300000,
+      "mileage_km": 54000,
+      "registered_city": "Karachi",
+      "deviation_pct": 93.6,
+      "panel_damage_score": 11.5
+    },
+    {
+      "make": "Toyota",
+      "model": "Prius",
+      "year": 2011,
+      "price_pkr": 3150000,
+      "mileage_km": 182000,
+      "registered_city": "Lahore",
+      "deviation_pct": 82.0,
+      "panel_damage_score": 13.0
+    },
+    {
+      "make": "Nissan",
+      "model": "Dayz",
+      "year": 2015,
+      "price_pkr": 2400000,
+      "mileage_km": 249545,
+      "registered_city": "Karachi",
+      "deviation_pct": 70.7,
+      "panel_damage_score": 8.0
+    },
+    {
+      "make": "Toyota",
+      "model": "Standard",
+      "year": 2016,
+      "price_pkr": 6000000,
+      "mileage_km": 91000,
+      "registered_city": "Rawalpindi",
+      "deviation_pct": 66.9,
+      "panel_damage_score": 6.5
+    },
+    {
+      "make": "Daihatsu",
+      "model": "Move",
+      "year": 2015,
+      "price_pkr": 2550000,
+      "mileage_km": 145000,
+      "registered_city": "Lahore",
+      "deviation_pct": 63.9,
+      "panel_damage_score": 10.0
+    },
+    {
+      "make": "Nissan",
+      "model": "Juke",
+      "year": 2010,
+      "price_pkr": 3175000,
+      "mileage_km": 170000,
+      "registered_city": "Sialkot",
+      "deviation_pct": 58.1,
+      "panel_damage_score": 7.5
+    },
+    {
+      "make": "Toyota",
+      "model": "Vitz",
+      "year": 2017,
+      "price_pkr": 3600000,
+      "mileage_km": 96000,
+      "registered_city": "Karachi",
+      "deviation_pct": 56.9,
+      "panel_damage_score": 7.5
+    },
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "year": 2024,
+      "price_pkr": 8250000,
+      "mileage_km": 37000,
+      "registered_city": "Lahore",
+      "deviation_pct": 56.8,
+      "panel_damage_score": 3.5
+    }
+  ],
+  "top_underpriced_listings": [
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "year": 2016,
+      "price_pkr": 1000000,
+      "mileage_km": 50000,
+      "registered_city": "Peshawar",
+      "deviation_pct": -61.5,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Daewoo",
+      "model": "Standard",
+      "year": 1993,
+      "price_pkr": 650000,
+      "mileage_km": 142000,
+      "registered_city": "Islamabad",
+      "deviation_pct": -61.0,
+      "panel_damage_score": 5.0
+    },
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "year": 2006,
+      "price_pkr": 1150000,
+      "mileage_km": 136000,
+      "registered_city": "Karachi",
+      "deviation_pct": -59.9,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Changan",
+      "model": "Standard",
+      "year": 2026,
+      "price_pkr": 2500000,
+      "mileage_km": 1500,
+      "registered_city": "Rawalpindi",
+      "deviation_pct": -59.7,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Prince",
+      "model": "Standard",
+      "year": 2021,
+      "price_pkr": 1050000,
+      "mileage_km": 41412,
+      "registered_city": "Karachi",
+      "deviation_pct": -59.5,
+      "panel_damage_score": 1.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Swift",
+      "year": 2020,
+      "price_pkr": 630000,
+      "mileage_km": 3568,
+      "registered_city": "Peshawar",
+      "deviation_pct": -55.7,
+      "panel_damage_score": 1.0
+    },
+    {
+      "make": "Isuzu",
+      "model": "Standard",
+      "year": 2019,
+      "price_pkr": 7500000,
+      "mileage_km": 98000,
+      "registered_city": "Karachi",
+      "deviation_pct": -54.1,
+      "panel_damage_score": 8.5
+    },
+    {
+      "make": "Honda",
+      "model": "Civic",
+      "year": 1995,
+      "price_pkr": 819999,
+      "mileage_km": 200000,
+      "registered_city": "Karachi",
+      "deviation_pct": -52.2,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Toyota",
+      "model": "Standard",
+      "year": 2020,
+      "price_pkr": 900000,
+      "mileage_km": 1,
+      "registered_city": "Lahore",
+      "deviation_pct": -47.0,
+      "panel_damage_score": 3.5
+    },
+    {
+      "make": "Toyota",
+      "model": "Mehran",
+      "year": 2016,
+      "price_pkr": 1095000,
+      "mileage_km": 82738,
+      "registered_city": "Lahore",
+      "deviation_pct": -44.9,
+      "panel_damage_score": 3.0
+    }
+  ],
+  "unusual_mileage_age_combinations": [
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "year": 2018,
+      "price_pkr": 4700000,
+      "mileage_km": 1,
+      "age": 8,
+      "registered_city": "Lahore",
+      "deviation_pct": 31.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Mehran",
+      "year": 2018,
+      "price_pkr": 1350000,
+      "mileage_km": 5642,
+      "age": 8,
+      "registered_city": "Islamabad",
+      "deviation_pct": 2.9
+    },
+    {
+      "make": "Toyota",
+      "model": "Roomy",
+      "year": 2018,
+      "price_pkr": 2843000,
+      "mileage_km": 6618,
+      "age": 8,
+      "registered_city": "Lahore",
+      "deviation_pct": -3.2
+    },
+    {
+      "make": "Toyota",
+      "model": "Yaris",
+      "year": 2025,
+      "price_pkr": 4200000,
+      "mileage_km": 110000,
+      "age": 1,
+      "registered_city": "Faisalabad",
+      "deviation_pct": -1.3
+    },
+    {
+      "make": "Nissan",
+      "model": "Sunny",
+      "year": 1992,
+      "price_pkr": 850000,
+      "mileage_km": 5000,
+      "age": 34,
+      "registered_city": "Islamabad",
+      "deviation_pct": -5.4
+    },
+    {
+      "make": "Suzuki",
+      "model": "Alto",
+      "year": 2023,
+      "price_pkr": 3425000,
+      "mileage_km": 136000,
+      "age": 3,
+      "registered_city": "Karachi",
+      "deviation_pct": 25.1
+    },
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "year": 2013,
+      "price_pkr": 2850000,
+      "mileage_km": 3300,
+      "age": 13,
+      "registered_city": "Islamabad",
+      "deviation_pct": 7.9
+    },
+    {
+      "make": "Suzuki",
+      "model": "Mehran",
+      "year": 2006,
+      "price_pkr": 508000,
+      "mileage_km": 2006,
+      "age": 20,
+      "registered_city": "Lahore",
+      "deviation_pct": -36.9
+    },
+    {
+      "make": "Toyota",
+      "model": "Vitz",
+      "year": 2009,
+      "price_pkr": 2550000,
+      "mileage_km": 1,
+      "age": 17,
+      "registered_city": "Mardan",
+      "deviation_pct": 9.1
+    },
+    {
+      "make": "Suzuki",
+      "model": "Cultus",
+      "year": 2007,
+      "price_pkr": 930000,
+      "mileage_km": 989000,
+      "age": 19,
+      "registered_city": "Karachi",
+      "deviation_pct": -10.3
+    }
+  ]
+}

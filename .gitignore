@@ -9,4 +9,9 @@ catboost_info/
 # Node / Next.js
 frontend/node_modules/
 frontend/.next/
+website/frontend/node_modules/
+website/frontend/.next/
 *.tsbuildinfo
+
+# Environment secrets
+.env

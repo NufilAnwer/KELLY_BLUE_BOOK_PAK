@@ -1,0 +1,311 @@
+{
+  "total_listings_audited": 11368,
+  "anomalies_detected_count": 342,
+  "anomaly_rate_pct": 3.01,
+  "top_overpriced_listings": [
+    {
+      "make": "Hyundai",
+      "model": "Sonata",
+      "year": 2025,
+      "price_pkr": 14612000,
+      "mileage_km": 19756,
+      "registered_city": "Lahore",
+      "deviation_pct": 64.4,
+      "panel_damage_score": 4.0
+    },
+    {
+      "make": "Proton",
+      "model": "X70",
+      "year": 2022,
+      "price_pkr": 6770000,
+      "mileage_km": 50176,
+      "registered_city": "Karachi",
+      "deviation_pct": 54.8,
+      "panel_damage_score": 9.0
+    },
+    {
+      "make": "Daihatsu",
+      "model": "Cuore",
+      "year": 2007,
+      "price_pkr": 1650000,
+      "mileage_km": 21000,
+      "registered_city": "Lahore",
+      "deviation_pct": 48.4,
+      "panel_damage_score": 1.0
+    },
+    {
+      "make": "Hyundai",
+      "model": "Tucson",
+      "year": 2025,
+      "price_pkr": 12600000,
+      "mileage_km": 15700,
+      "registered_city": "Lahore",
+      "deviation_pct": 48.2,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Bolan",
+      "year": 2018,
+      "price_pkr": 2035000,
+      "mileage_km": 22214,
+      "registered_city": "Sialkot",
+      "deviation_pct": 42.3,
+      "panel_damage_score": 3.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Alto",
+      "year": 2014,
+      "price_pkr": 2700000,
+      "mileage_km": 57269,
+      "registered_city": "Karachi",
+      "deviation_pct": 35.2,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Cultus",
+      "year": 2007,
+      "price_pkr": 1261000,
+      "mileage_km": 95569,
+      "registered_city": "Islamabad",
+      "deviation_pct": 33.7,
+      "panel_damage_score": 1.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Bolan",
+      "year": 2018,
+      "price_pkr": 1989999,
+      "mileage_km": 69325,
+      "registered_city": "Lahore",
+      "deviation_pct": 32.7,
+      "panel_damage_score": 1.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Bolan",
+      "year": 2018,
+      "price_pkr": 1985000,
+      "mileage_km": 55550,
+      "registered_city": "Karachi",
+      "deviation_pct": 30.9,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Daihatsu",
+      "model": "Cuore",
+      "year": 2008,
+      "price_pkr": 1511000,
+      "mileage_km": 138650,
+      "registered_city": "Islamabad",
+      "deviation_pct": 30.9,
+      "panel_damage_score": 0.0
+    }
+  ],
+  "top_underpriced_listings": [
+    {
+      "make": "Suzuki",
+      "model": "Cultus",
+      "year": 2017,
+      "price_pkr": 1580000,
+      "mileage_km": 92750,
+      "registered_city": "Lahore",
+      "deviation_pct": -33.4,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Daihatsu",
+      "model": "Hijet",
+      "year": 2016,
+      "price_pkr": 970000,
+      "mileage_km": 191519,
+      "registered_city": "Lahore",
+      "deviation_pct": -33.0,
+      "panel_damage_score": 13.0
+    },
+    {
+      "make": "Changan",
+      "model": "Alsvin",
+      "year": 2025,
+      "price_pkr": 2640000,
+      "mileage_km": 4795,
+      "registered_city": "Karachi",
+      "deviation_pct": -31.9,
+      "panel_damage_score": 8.5
+    },
+    {
+      "make": "Changan",
+      "model": "Alsvin",
+      "year": 2025,
+      "price_pkr": 2990000,
+      "mileage_km": 12258,
+      "registered_city": "Lahore",
+      "deviation_pct": -31.6,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Daihatsu",
+      "model": "Cuore",
+      "year": 2005,
+      "price_pkr": 720000,
+      "mileage_km": 50000,
+      "registered_city": "Karachi",
+      "deviation_pct": -31.2,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Daihatsu",
+      "model": "Cuore",
+      "year": 2005,
+      "price_pkr": 725000,
+      "mileage_km": 53269,
+      "registered_city": "Peshawar",
+      "deviation_pct": -30.7,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Alto",
+      "year": 2008,
+      "price_pkr": 800000,
+      "mileage_km": 250000,
+      "registered_city": "Karachi",
+      "deviation_pct": -30.1,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Alto",
+      "year": 2012,
+      "price_pkr": 1105000,
+      "mileage_km": 191717,
+      "registered_city": "Islamabad",
+      "deviation_pct": -29.4,
+      "panel_damage_score": 2.0
+    },
+    {
+      "make": "Suzuki",
+      "model": "Bolan",
+      "year": 2015,
+      "price_pkr": 844000,
+      "mileage_km": 31625,
+      "registered_city": "Faisalabad",
+      "deviation_pct": -29.4,
+      "panel_damage_score": 0.0
+    },
+    {
+      "make": "Hyundai",
+      "model": "Sonata",
+      "year": 2025,
+      "price_pkr": 10204000,
+      "mileage_km": 15768,
+      "registered_city": "Faisalabad",
+      "deviation_pct": -28.6,
+      "panel_damage_score": 0.0
+    }
+  ],
+  "unusual_mileage_age_combinations": [
+    {
+      "make": "Suzuki",
+      "model": "Cultus",
+      "year": 2016,
+      "price_pkr": 1880000,
+      "mileage_km": 800000,
+      "age": 10,
+      "registered_city": "Multan",
+      "deviation_pct": -6.4
+    },
+    {
+      "make": "Suzuki",
+      "model": "Mehran",
+      "year": 2007,
+      "price_pkr": 775000,
+      "mileage_km": 1111,
+      "age": 19,
+      "registered_city": "Lahore",
+      "deviation_pct": -2.8
+    },
+    {
+      "make": "Toyota",
+      "model": "Corolla",
+      "year": 2011,
+      "price_pkr": 2450000,
+      "mileage_km": 110,
+      "age": 15,
+      "registered_city": "Lahore",
+      "deviation_pct": -6.3
+    },
+    {
+      "make": "Suzuki",
+      "model": "Cultus",
+      "year": 2006,
+      "price_pkr": 780000,
+      "mileage_km": 1234,
+      "age": 20,
+      "registered_city": "Lahore",
+      "deviation_pct": -12.6
+    },
+    {
+      "make": "Suzuki",
+      "model": "Swift",
+      "year": 2025,
+      "price_pkr": 4750000,
+      "mileage_km": 60000,
+      "age": 1,
+      "registered_city": "Peshawar",
+      "deviation_pct": 3.4
+    },
+    {
+      "make": "Suzuki",
+      "model": "Wagon R",
+      "year": 2018,
+      "price_pkr": 2030000,
+      "mileage_km": 118,
+      "age": 8,
+      "registered_city": "Lahore",
+      "deviation_pct": -13.1
+    },
+    {
+      "make": "Toyota",
+      "model": "Yaris",
+      "year": 2024,
+      "price_pkr": 4375000,
+      "mileage_km": 108000,
+      "age": 2,
+      "registered_city": "Lahore",
+      "deviation_pct": 1.3
+    },
+    {
+      "make": "Suzuki",
+      "model": "Wagon R",
+      "year": 2016,
+      "price_pkr": 1945000,
+      "mileage_km": 1,
+      "age": 10,
+      "registered_city": "Sialkot",
+      "deviation_pct": -4.3
+    },
+    {
+      "make": "Daihatsu",
+      "model": "Cuore",
+      "year": 2007,
+      "price_pkr": 875000,
+      "mileage_km": 1,
+      "age": 19,
+      "registered_city": "Karachi",
+      "deviation_pct": -4.5
+    },
+    {
+      "make": "Suzuki",
+      "model": "Wagon R",
+      "year": 2019,
+      "price_pkr": 1950000,
+      "mileage_km": 400000,
+      "age": 7,
+      "registered_city": "Lahore",
+      "deviation_pct": -15.8
+    }
+  ]
+}
