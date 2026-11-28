@@ -1,3 +1,0 @@
-Configuration,Features_Used,MAE_Lacs,MAE_PKR,RMSE_Lacs,R2_Score
-Baseline (Vehicle Specs Only),"Make, Model, Year, Mileage, Engine CC, Transmission, Fuel, City, Assembly, Body Type (10 features)",4.447,444731,9.72,0.9317
-PakValuate Pro (Specs + 15-Panel Audit),All Vehicle Specs + 11 Panel Conditions + Damaged/Putty/Replaced Counts + Seals + Accidental (28 features),2.693,269254,8.734,0.9449
