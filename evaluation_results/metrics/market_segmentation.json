@@ -1,0 +1,91 @@
+{
+  "pca_explained_variance_ratios": [
+    0.4297,
+    0.2488,
+    0.2008
+  ],
+  "total_pca_variance_explained": 0.8793,
+  "silhouette_score_k5": 0.3003,
+  "segments": [
+    {
+      "cluster_id": 0,
+      "segment_label": "Budget Urban Commuters (660cc - 1000cc Hatchbacks)",
+      "size": 2238,
+      "percentage": 19.7,
+      "mean_price_lacs": 27.61,
+      "mean_price_pkr": 2760921,
+      "mean_age_years": 13.7,
+      "mean_mileage_km": 162225,
+      "mean_engine_cc": 1249,
+      "top_models": {
+        "Corolla": 200,
+        "Cultus": 195,
+        "City": 183
+      }
+    },
+    {
+      "cluster_id": 1,
+      "segment_label": "Mainstream Family Sedans (1300cc - 1600cc)",
+      "size": 3396,
+      "percentage": 29.9,
+      "mean_price_lacs": 67.33,
+      "mean_price_pkr": 6732984,
+      "mean_age_years": 3.3,
+      "mean_mileage_km": 46119,
+      "mean_engine_cc": 1708,
+      "top_models": {
+        "HS": 296,
+        "Tucson": 268,
+        "H6": 259
+      }
+    },
+    {
+      "cluster_id": 2,
+      "segment_label": "Executive & High-Spec Sedans (1800cc+)",
+      "size": 3729,
+      "percentage": 32.8,
+      "mean_price_lacs": 32.7,
+      "mean_price_pkr": 3270215,
+      "mean_age_years": 6.6,
+      "mean_mileage_km": 62256,
+      "mean_engine_cc": 1025,
+      "top_models": {
+        "Alto": 305,
+        "Raize": 278,
+        "Wagon R": 267
+      }
+    },
+    {
+      "cluster_id": 3,
+      "segment_label": "Japanese Imports & Hybrid Crossovers",
+      "size": 684,
+      "percentage": 6.0,
+      "mean_price_lacs": 146.54,
+      "mean_price_pkr": 14653660,
+      "mean_age_years": 5.9,
+      "mean_mileage_km": 66150,
+      "mean_engine_cc": 2889,
+      "top_models": {
+        "Fortuner": 248,
+        "Hilux": 231,
+        "Prado": 84
+      }
+    },
+    {
+      "cluster_id": 4,
+      "segment_label": "Premium SUVs & Commercial 4x4s",
+      "size": 1321,
+      "percentage": 11.6,
+      "mean_price_lacs": 39.61,
+      "mean_price_pkr": 3961099,
+      "mean_age_years": 5.8,
+      "mean_mileage_km": 64676,
+      "mean_engine_cc": 1369,
+      "top_models": {
+        "HS": 59,
+        "Wagon R": 53,
+        "Alsvin": 52
+      }
+    }
+  ]
+}
